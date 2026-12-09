@@ -81,7 +81,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <div class="wrap">
     <div>
       <h1>Cuaderno de campo</h1>
-      <p class="lede">Apunta cada animal que veas, con foto o sin ella. Todo se guarda en este teléfono, sin cuentas ni conexión.</p>
+      <p class="lede" id="lede">Apunta cada animal que veas, con foto o sin ella. Todo se guarda en este teléfono, sin cuentas ni conexión.</p>
       <div class="stats">
         <div class="stat"><b id="sTot">0</b><span>avistamientos</span></div>
         <div class="stat"><b id="sEsp">0</b><span>especies distintas</span></div>
@@ -186,6 +186,11 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:cover}
 </style>
 <section class="band sec" style="padding-top:0">
   <div class="wrap">
+    <h2>Compartir</h2>
+    <div class="backup" style="margin-bottom:28px">
+      <p id="hMsg">Ahora el cuaderno solo está en este teléfono. Crea un hogar o únete a uno para compartirlo: lo que apunte cualquiera lo verán todos.</p>
+      <button class="btn-forest" id="hogar">Compartir el cuaderno</button>
+    </div>
     <h2>Copia de seguridad</h2>
     <div class="backup">
       <p id="bMsg">Los datos viven solo en este teléfono. Haz una copia de vez en cuando y guárdala en Archivos o en iCloud; también sirve para pasar el cuaderno a otro móvil.</p>
@@ -211,6 +216,7 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:cover}
   </div>
 </dialog>
 
+<script src="../comun/hogar.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -238,12 +244,59 @@ function tx(mode, fn) {
     t.oncomplete = () => ok(res); t.onerror = () => ko(t.error); t.onabort = () => ko(t.error);
   });
 }
-const todos = () => tx("readonly", st => st.getAll());
-const guardar = obj => tx("readwrite", st => st.put(obj));
-const borrar = id => tx("readwrite", st => st.delete(id));
+const todosLocal = () => tx("readonly", st => st.getAll());
+const guardarLocal = obj => tx("readwrite", st => st.put(obj));
+const borrarLocal = id => tx("readwrite", st => st.delete(id));
+
+/* ---------- hogar compartido (Firestore) ---------- */
+let modo = "local", base = null, remotos = [], nLocales = 0;
+const b64 = blob => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
+async function fotosParaHogar(blob) {
+  const thumb = await b64(await reducir(blob, 360, 0.7));
+  let full = await b64(await reducir(blob, 1280, 0.72));
+  if (full.length > 850000) full = await b64(await reducir(blob, 900, 0.6));
+  return { thumb, full };
+}
+async function subirAvistamiento(b, r) {
+  const doc = { nombre: r.nombre, cientifico: r.cientifico || "", grupo: r.grupo, fecha: r.fecha, lugar: r.lugar || "", notas: r.notas || "", creado: r.creado || Date.now(), thumb: "", tieneFoto: false };
+  if (r.foto instanceof Blob) {
+    const f = await fotosParaHogar(r.foto);
+    doc.thumb = f.thumb; doc.tieneFoto = true;
+    await b.collection("fotos").doc(r.id).set({ d: f.full });
+  }
+  await b.collection("avistamientos").doc(r.id).set(doc);
+}
+const W = p => p.catch(e => { console.error(e); $("status").textContent = "No se ha podido guardar en el hogar compartido. Revisa la conexión."; });
+async function guardar(r) {
+  if (modo !== "hogar") return guardarLocal(r);
+  const doc = { nombre: r.nombre, cientifico: r.cientifico, grupo: r.grupo, fecha: r.fecha, lugar: r.lugar, notas: r.notas, creado: r.creado, thumb: "", tieneFoto: false };
+  if (r.foto instanceof Blob) {
+    const f = await fotosParaHogar(r.foto);
+    doc.thumb = f.thumb; doc.tieneFoto = true;
+    W(base.collection("fotos").doc(r.id).set({ d: f.full }));
+  }
+  W(base.collection("avistamientos").doc(r.id).set(doc)); // sin esperar al servidor: sin conexión se envía luego
+}
+async function borrar(id) {
+  if (modo !== "hogar") return borrarLocal(id);
+  W(base.collection("avistamientos").doc(id).delete()); W(base.collection("fotos").doc(id).delete());
+}
+async function todos() { return modo === "hogar" ? remotos : todosLocal(); }
+async function fotoGrande(r) {
+  if (modo !== "hogar" || !r.tieneFoto) return "";
+  try { const d = await base.collection("fotos").doc(r.id).get(); return (d.exists && d.data().d) || ""; } catch (e) { return ""; }
+}
+const HOGAR = { app: "cuaderno", titulo: "Cuaderno de campo", nombre: "el cuaderno", color: "#17422f", colorTexto: "#fff",
+  hayLocales: () => nLocales,
+  subir: async (b, aviso) => {
+    const lista = idb ? await todosLocal() : [];
+    let i = 0;
+    for (const r of lista) { aviso(`Subiendo avistamientos… ${++i} de ${lista.length}`); await subirAvistamiento(b, r); }
+  } };
 
 const urls = new Map();
 function imgUrl(r) {
+  if (r.thumb) return r.thumb;
   if (!(r.foto instanceof Blob)) return "";
   if (!urls.has(r.id)) urls.set(r.id, URL.createObjectURL(r.foto));
   return urls.get(r.id);
@@ -316,7 +369,7 @@ $("fNom").addEventListener("change", () => {
 
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
-  if (!ficha || !idb) return;
+  if (!ficha || (!idb && modo !== "hogar")) return;
   const nombre = $("fNom").value.trim();
   if (!nombre) { alertaForm("Pon al menos el nombre.", true); return; }
   $("save").disabled = true; alertaForm("Guardando…");
@@ -338,7 +391,7 @@ function render() {
   for (const r of rows) {
     const k = (r.cientifico || r.nombre).toLowerCase();
     const s = esp.get(k) || { ...r, n: 0 };
-    s.n++; if (!imgUrl(s) && imgUrl(r)) { s.foto = r.foto; s.id = r.id; }
+    s.n++; if (!imgUrl(s) && imgUrl(r)) { s.foto = r.foto; s.thumb = r.thumb; s.id = r.id; }
     esp.set(k, s);
   }
   $("sTot").textContent = rows.length;
@@ -376,6 +429,7 @@ function abrir(id) {
   const r = rows.find(x => x.id === id); if (!r) return;
   actual = r;
   const u = imgUrl(r); $("dImg").src = u; $("dImg").classList.toggle("hide", !u); $("dImg").alt = r.nombre;
+  if (r.tieneFoto) fotoGrande(r).then(g => { if (g && actual === r) $("dImg").src = g; });
   $("dNom").textContent = r.nombre; $("dCie").textContent = r.cientifico || "";
   $("dMeta").textContent = [r.grupo, fmtF(r.fecha), r.lugar].filter(Boolean).join(" · ");
   $("dNot").textContent = r.notas || ""; $("dNot").classList.toggle("hide", !r.notas);
@@ -392,11 +446,13 @@ $("dDel").onclick = async () => {
 };
 
 /* ---------- copia de seguridad ---------- */
-const b64 = blob => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
 $("exp").onclick = async () => {
   $("bMsg").textContent = "Preparando la copia…";
   const out = [];
-  for (const r of await todos()) out.push({ ...r, foto: r.foto instanceof Blob ? await b64(r.foto) : null });
+  for (const r of await todos()) {
+    if (modo === "hogar") { const { thumb, tieneFoto, ...resto } = r; out.push({ ...resto, foto: tieneFoto ? (await fotoGrande(r)) || thumb || null : null }); }
+    else out.push({ ...r, foto: r.foto instanceof Blob ? await b64(r.foto) : null });
+  }
   const blob = new Blob([JSON.stringify({ app: "cuaderno-campo", v: 1, avistamientos: out })], { type: "application/json" });
   const name = "cuaderno-campo-" + hoy() + ".json";
   const file = new File([blob], name, { type: "application/json" });
@@ -419,6 +475,7 @@ $("impFile").onchange = async e => {
       if (!r || typeof r.id !== "string") continue;
       let foto = null;
       if (typeof r.foto === "string" && r.foto.startsWith("data:image/")) foto = await (await fetch(r.foto)).blob();
+      $("bMsg").textContent = `Importando… ${n + 1} de ${d.avistamientos.length}`;
       await guardar({ id: r.id, nombre: String(r.nombre || ""), cientifico: String(r.cientifico || ""), grupo: GRUPOS.includes(r.grupo) ? r.grupo : "Otro",
         fecha: String(r.fecha || ""), lugar: String(r.lugar || ""), notas: String(r.notas || ""), foto, creado: Number(r.creado) || Date.now() });
       n++;
@@ -429,9 +486,32 @@ $("impFile").onchange = async e => {
 };
 
 /* ---------- arranque ---------- */
+function textosModo() {
+  if (modo === "hogar") {
+    $("lede").textContent = "Apunta cada animal que veas, con foto o sin ella. Este cuaderno está compartido: lo que apunte cualquiera del hogar lo veis todos.";
+    $("hMsg").innerHTML = `Compartido con el hogar <b>${esc(KodHogar.formato(KodHogar.codigo()))}</b>. Funciona también sin conexión: los cambios se envían al volver.`;
+    $("hogar").textContent = "Ver código e invitar";
+    $("bMsg").textContent = "Los datos están en el hogar compartido. Puedes exportar una copia por si acaso; al importarla, se añade al hogar.";
+  }
+}
+$("hogar").onclick = () => window.KodHogar ? KodHogar.abrirPanel(HOGAR) : alert("No se ha podido cargar la función de compartir. Revisa la conexión.");
 (async () => {
-  try { idb = await abrirDB(); await recargar(); }
-  catch { $("status").textContent = "Este navegador no deja guardar datos (¿modo privado?). Ábrelo en Safari normal."; render(); }
+  try { idb = await abrirDB(); nLocales = (await todosLocal()).length; } catch {}
+  const enHogar = window.KodHogar && KodHogar.codigo();
+  if (enHogar) {
+    try { base = await KodHogar.base("cuaderno"); } catch { base = null; }
+    if (base) {
+      modo = "hogar"; textosModo();
+      base.collection("avistamientos").onSnapshot(s => {
+        remotos = s.docs.map(d => ({ id: d.id, ...d.data() })); recargar();
+      }, e => { console.error(e); $("status").textContent = e && e.code === "permission-denied" ? "No hay permiso para abrir este hogar." : "Se ha perdido la conexión con el hogar."; });
+    } else $("status").textContent = "No se ha podido abrir el hogar compartido; se muestra el cuaderno de este teléfono.";
+  }
+  if (modo === "local") {
+    try { if (!idb) throw 0; await recargar(); }
+    catch { $("status").textContent = "Este navegador no deja guardar datos (¿modo privado?). Ábrelo en Safari normal."; render(); }
+  }
+  if (window.KodHogar) KodHogar.revisarInvitacion(HOGAR);
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

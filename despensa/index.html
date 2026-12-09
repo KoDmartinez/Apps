@@ -154,6 +154,7 @@ button{cursor:pointer}
 <div id="sheetRoot"></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="../comun/hogar.js"></script>
 <script>
 (function(){
 const ZONAS=[{k:"nevera",l:"Nevera"},{k:"congelador",l:"Congelador"},{k:"despensa",l:"Despensa"}];
@@ -197,44 +198,59 @@ const LKEY="mi-despensa-v1";
 function localLoad(){try{const j=JSON.parse(localStorage.getItem(LKEY)||"null");if(j){productos=j.productos||[];movs=j.movs||[];compra=j.compra||[]}}catch(e){}}
 function localSave(){try{localStorage.setItem(LKEY,JSON.stringify({productos,movs,compra}))}catch(e){}}
 const strip=o=>{const c={...o};delete c.id;return c};
+const errW=e=>{console.error(e);toast(e&&e.code==="permission-denied"?"El hogar no acepta cambios. Revisa el código del hogar":"No se ha podido guardar en el hogar")};
+const W=p=>{p.catch(errW)}; // con hogar: no se espera al servidor; sin conexión queda pendiente y se envía al volver
 const Store={
   async putProducto(p){
-    if(mode==="db"){await db.collection("productos").doc(p.id).set(strip(p))}
+    if(mode==="db"){W(db.collection("productos").doc(p.id).set(strip(p)))}
     else{const i=productos.findIndex(x=>x.id===p.id);if(i>=0)productos[i]=p;else productos.push(p);localSave();render()}
   },
   async delProducto(id){
-    if(mode==="db"){await db.collection("productos").doc(id).delete()}
+    if(mode==="db"){W(db.collection("productos").doc(id).delete())}
     else{productos=productos.filter(x=>x.id!==id);localSave();render()}
   },
   async addMov(m){
     m={id:uid(),fecha:new Date().toISOString(),...m};
-    if(mode==="db"){await db.collection("movimientos").doc(m.id).set(strip(m))}
+    if(mode==="db"){W(db.collection("movimientos").doc(m.id).set(strip(m)))}
     else{movs.unshift(m);movs=movs.slice(0,1500);localSave();render()}
   },
   async delMov(id){
-    if(mode==="db"){await db.collection("movimientos").doc(id).delete()}
+    if(mode==="db"){W(db.collection("movimientos").doc(id).delete())}
     else{movs=movs.filter(x=>x.id!==id);localSave();render()}
   },
   async putCompra(c){
-    if(mode==="db"){await db.collection("compra").doc(c.id).set(strip(c))}
+    if(mode==="db"){W(db.collection("compra").doc(c.id).set(strip(c)))}
     else{const i=compra.findIndex(x=>x.id===c.id);if(i>=0)compra[i]=c;else compra.push(c);localSave();render()}
   },
   async delCompra(id){
-    if(mode==="db"){await db.collection("compra").doc(id).delete()}
+    if(mode==="db"){W(db.collection("compra").doc(id).delete())}
     else{compra=compra.filter(x=>x.id!==id);localSave();render()}
   }
 };
 async function safe(fn,ok){try{await fn();if(ok)toast(ok)}catch(e){toast(e&&e.code==="invalid_argument"?"No tienes permiso para modificar esta despensa":"No se ha podido guardar. Revisa la conexión e inténtalo otra vez")}}
 
+let pend={},sinRed={};
+function localData(){try{const j=JSON.parse(localStorage.getItem(LKEY)||"null")||{};return{productos:j.productos||[],movs:j.movs||[],compra:j.compra||[]}}catch(e){return{productos:[],movs:[],compra:[]}}}
+const HOGAR={app:"despensa",titulo:"Mi Despensa",nombre:"la despensa",color:"#1F57C8",colorTexto:"#fff",
+  hayLocales:()=>{const d=localData();return d.productos.length+d.compra.length},
+  subir:async(base,aviso)=>{const d=localData();
+    await KodHogar.subirTodo(base,"productos",d.productos,aviso,"productos");
+    await KodHogar.subirTodo(base,"movimientos",d.movs,aviso,"movimientos");
+    await KodHogar.subirTodo(base,"compra",d.compra,aviso,"lista de la compra")}};
 async function initStore(){
-  let d=null;
-  try{d=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){d=null}
-  if(!d){mode="local";localLoad();render();return}
-  db=d;mode="db";
-  const err=()=>{toast("Se ha perdido la conexión con los datos")};
-  db.collection("productos").onSnapshot(s=>{productos=s.docs.map(x=>({id:x.id,...x.data()}));render()},err);
-  db.collection("movimientos").orderBy("fecha","desc").limit(1000).onSnapshot(s=>{movs=s.docs.map(x=>({id:x.id,...x.data()}));render()},err);
-  db.collection("compra").onSnapshot(s=>{compra=s.docs.map(x=>({id:x.id,...x.data()}));render()},err);
+  const enHogar=window.KodHogar&&KodHogar.codigo();
+  if(!enHogar){mode="local";localLoad();render();if(window.KodHogar)KodHogar.revisarInvitacion(HOGAR);return}
+  mode="cargando";render();
+  try{db=await KodHogar.base("despensa")}catch(e){db=null}
+  if(!db){mode="local";localLoad();render();toast("No se ha podido abrir el hogar compartido: usando los datos de este móvil");return}
+  mode="db";render();
+  const err=e=>{console.error(e);toast(e&&e.code==="permission-denied"?"No hay permiso para abrir este hogar":"Se ha perdido la conexión con el hogar")};
+  const meta={includeMetadataChanges:true};
+  const marca=(k,s)=>{pend[k]=s.metadata.hasPendingWrites;sinRed[k]=s.metadata.fromCache};
+  db.collection("productos").onSnapshot(meta,s=>{marca("p",s);productos=s.docs.map(x=>({id:x.id,...x.data()}));render()},err);
+  db.collection("movimientos").orderBy("fecha","desc").limit(1000).onSnapshot(meta,s=>{marca("m",s);movs=s.docs.map(x=>({id:x.id,...x.data()}));render()},err);
+  db.collection("compra").onSnapshot(meta,s=>{marca("c",s);compra=s.docs.map(x=>({id:x.id,...x.data()}));render()},err);
+  KodHogar.revisarInvitacion(HOGAR);
 }
 
 /* ---------- análisis de consumo ---------- */
@@ -336,9 +352,12 @@ function exampleBanner(){
   return `<div class="banner"><span>Estás viendo <b>datos de ejemplo</b>. Bórralos cuando empieces a añadir lo tuyo.</span><button class="btn ghost" data-act="borrarEjemplos">Borrar ejemplos</button></div>`;
 }
 function syncBadge(){
-  if(mode==="db")return`<span class="sync"><span class="dot on"></span>Sincronizado</span>`;
-  if(mode==="local")return`<span class="sync"><span class="dot"></span>Guardado en este móvil</span>`;
-  return`<span class="sync"><span class="dot"></span>Cargando…</span>`;
+  let t,on=false;
+  if(mode==="db"){const p=Object.values(pend).some(Boolean),c=Object.values(sinRed).some(Boolean);
+    t=p?"Cambios por enviar":c?"Compartida · sin conexión":"Compartida";on=!p&&!c}
+  else if(mode==="local")t="Solo en este móvil";
+  else t="Cargando…";
+  return`<button class="sync" data-act="hogar" style="background:none;border:0;padding:4px 0" aria-label="Compartir la despensa: ${t}"><span class="dot ${on?"on":""}"></span>${t}</button>`;
 }
 
 function vInicio(recs){
@@ -409,8 +428,11 @@ function vRegistro(){
   <section class="section"><h2>Historial</h2>
   <div class="filters">${[["todo","Todo"],["compra","Compras"],["consumo","Consumos"],["agotado","Agotados"],["desechado","Desechados"]].map(([k,l])=>`<button class="fchip" data-ft="${k}" aria-pressed="${ui.tipo===k}">${l}</button>`).join("")}</div>
   <div class="list">${html||`<div class="empty">Sin movimientos todavía. Usa los botones − y + del inventario para registrar consumos y compras.</div>`}</div></section>
+  <section class="section"><h2>Compartir</h2>
+  <p class="small muted" style="margin:0">${mode==="db"?`Esta despensa está compartida con el hogar <b>${esc(KodHogar.formato(KodHogar.codigo()))}</b>: lo que apunta cualquiera lo ven todos.`:"Ahora la despensa solo está en este móvil. Crea un hogar o únete a uno para compartirla con tu pareja o tu familia."}</p>
+  <div class="actions"><button class="btn ghost" data-act="hogar">${mode==="db"?"Ver código e invitar":"Compartir la despensa"}</button></div></section>
   <section class="section"><h2>Copia de seguridad</h2>
-  <p class="small muted" style="margin:0">Tus datos se guardan solo en este móvil. Exporta una copia de vez en cuando, o úsala para pasar la despensa a otro dispositivo.</p>
+  <p class="small muted" style="margin:0">${mode==="db"?"Los datos están en el hogar compartido. Puedes exportar una copia por si acaso; al importarla, se añade al hogar.":"Tus datos se guardan solo en este móvil. Exporta una copia de vez en cuando, o úsala para pasar la despensa a otro dispositivo."}</p>
   <div class="actions"><button class="btn ghost" data-act="exportar">Exportar datos</button><button class="btn ghost" data-act="importar">Importar copia</button></div>
   <input type="file" id="impFile" accept="application/json,.json" hidden></section>`;
 }
@@ -556,8 +578,9 @@ document.addEventListener("click",async e=>{
     const u=URL.createObjectURL(blob);const l=document.createElement("a");l.href=u;l.download="despensa-"+todayStr()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
     toast("Copia exportada");return;
   }
+  if(a==="hogar"){if(window.KodHogar)KodHogar.abrirPanel(HOGAR);else toast("No se ha podido cargar la función de compartir");return}
   if(a==="importar"){
-    if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent="Sustituirá tus datos. Pulsa otra vez";return}
+    if(t.dataset.ok!=="1"){t.dataset.ok="1";t.textContent=mode==="db"?"Se añadirá al hogar. Pulsa otra vez":"Sustituirá tus datos. Pulsa otra vez";return}
     t.dataset.ok="";t.textContent="Importar copia";$("#impFile").click();return;
   }
   if(a==="limpiar"){for(const c of compra.filter(c=>c.hecho)){await safe(()=>Store.delCompra(c.id))}toast("Marcados quitados");return}
@@ -580,6 +603,9 @@ document.addEventListener("change",async e=>{
   if(e.target.id==="impFile"){
     const f=e.target.files[0];e.target.value="";if(!f)return;
     try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.productos))throw 0;
+      if(mode==="db"){toast("Subiendo la copia al hogar…");try{
+        await KodHogar.subirTodo(db,"productos",j.productos);await KodHogar.subirTodo(db,"movimientos",Array.isArray(j.movs)?j.movs:[]);await KodHogar.subirTodo(db,"compra",Array.isArray(j.compra)?j.compra:[]);
+        toast("Copia añadida al hogar: "+j.productos.length+" productos")}catch(er){toast("No se ha podido subir la copia. Revisa la conexión")}return}
       productos=j.productos;movs=Array.isArray(j.movs)?j.movs:[];compra=Array.isArray(j.compra)?j.compra:[];localSave();render();toast("Copia importada: "+productos.length+" productos")}
     catch(err){toast("Ese archivo no es una copia de Mi Despensa")}
     return;
