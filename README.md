@@ -1,4 +1,4 @@
-# Apps
+# KoDApps
 
 Pequeñas aplicaciones web para compartir. Cada carpeta es una app. Guarda los datos en el propio dispositivo o, si se crea un hogar compartido, en Firebase (proyecto `kod-apps`), para que varias personas vean lo mismo.
 

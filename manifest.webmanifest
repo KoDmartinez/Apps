@@ -1,6 +1,6 @@
 {
-  "name": "Nuestras apps",
-  "short_name": "Apps",
+  "name": "KoDApps",
+  "short_name": "KoDApps",
   "description": "Pequeñas aplicaciones para el día a día",
   "start_url": "./",
   "scope": "./",
