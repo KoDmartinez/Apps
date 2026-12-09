@@ -7,8 +7,10 @@ Pequeñas aplicaciones web para compartir. Cada carpeta es una app. Guarda los d
 
 Publicadas en https://kodmartinez.github.io/Apps/
 
-## Hogar compartido
+## Espacios y hogares
 
-- `comun/hogar.js`: crea o une a un hogar (código de 12 caracteres), guarda el código en el navegador y conecta con Firestore. El mismo hogar sirve para todas las apps.
-- Datos en Firestore: `hogares/{codigo}/apps/{app}/{coleccion}/{id}`.
+- Cada app tiene siempre un espacio **Personal**, guardado solo en el dispositivo.
+- Además puede estar en uno o varios **hogares** compartidos (código de 12 caracteres). Los hogares de cada app son independientes; se trabaja en un espacio cada vez.
+- `comun/hogar.js`: panel de espacios (crear, unirse, invitar, salir, cambiar) y conexión con Firestore. Lo que recuerda el navegador va en `localStorage["kod-espacios"]`.
+- Datos en Firestore: `hogares/{codigo}/apps/{app}/{coleccion}/{id}`; el nombre del hogar en `.../info/datos`.
 - Reglas de seguridad: `firestore.rules` (se pegan en Firebase → Firestore → Reglas).

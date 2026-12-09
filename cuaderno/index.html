@@ -43,6 +43,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 body{padding-bottom:env(safe-area-inset-bottom)}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:start}
 .top h1{font-size:clamp(34px,5vw,50px)}
+.esp{margin-top:12px;min-height:36px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:14px;border:1px solid rgba(255,255,255,.3)}
 .lede{color:var(--leaf);margin:10px 0 22px;max-width:44ch}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .stat{border-top:2px solid rgba(255,255,255,.25);padding-top:8px}
@@ -81,6 +82,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <div class="wrap">
     <div>
       <h1>Cuaderno de campo</h1>
+      <button id="espBtn" class="esp" aria-label="Espacio en uso. Cambiar o compartir">Personal ▾</button>
       <p class="lede" id="lede">Apunta cada animal que veas, con foto o sin ella. Todo se guarda en este teléfono, sin cuentas ni conexión.</p>
       <div class="stats">
         <div class="stat"><b id="sTot">0</b><span>avistamientos</span></div>
@@ -186,10 +188,10 @@ dialog img{display:block;width:100%;max-height:52vh;object-fit:cover}
 </style>
 <section class="band sec" style="padding-top:0">
   <div class="wrap">
-    <h2>Compartir</h2>
+    <h2>Espacios y hogares</h2>
     <div class="backup" style="margin-bottom:28px">
-      <p id="hMsg">Ahora el cuaderno solo está en este teléfono. Crea un hogar o únete a uno para compartirlo: lo que apunte cualquiera lo verán todos.</p>
-      <button class="btn-forest" id="hogar">Compartir el cuaderno</button>
+      <p id="hMsg">Estás en tu cuaderno personal, guardado solo en este teléfono. Puedes crear hogares o unirte a ellos para llevar otro cuaderno compartido con quien quieras, sin perder el tuyo.</p>
+      <button class="btn-forest" id="hogar">Cambiar de espacio o compartir</button>
     </div>
     <h2>Copia de seguridad</h2>
     <div class="backup">
@@ -286,7 +288,8 @@ async function fotoGrande(r) {
   if (modo !== "hogar" || !r.tieneFoto) return "";
   try { const d = await base.collection("fotos").doc(r.id).get(); return (d.exists && d.data().d) || ""; } catch (e) { return ""; }
 }
-const HOGAR = { app: "cuaderno", titulo: "Cuaderno de campo", nombre: "el cuaderno", color: "#17422f", colorTexto: "#fff",
+let espacio = { personal: true, nombre: "Personal" };
+const HOGAR = { app: "cuaderno", titulo: "Cuaderno de campo", color: "#17422f", colorTexto: "#fff",
   hayLocales: () => nLocales,
   subir: async (b, aviso) => {
     const lista = idb ? await todosLocal() : [];
@@ -308,6 +311,7 @@ async function recargar() {
   for (const [id, u] of urls) if (!all.some(r => r.id === id)) { URL.revokeObjectURL(u); urls.delete(id); }
   rows = all.map(r => ({ ...r, nombre: String(r.nombre || "Sin nombre"), fecha: String(r.fecha || "") }))
     .sort((a,b) => (b.fecha.localeCompare(a.fecha)) || (b.creado - a.creado));
+  if (modo === "local") nLocales = rows.length;
   render();
 }
 
@@ -488,24 +492,24 @@ $("impFile").onchange = async e => {
 /* ---------- arranque ---------- */
 function textosModo() {
   if (modo === "hogar") {
-    $("lede").textContent = "Apunta cada animal que veas, con foto o sin ella. Este cuaderno está compartido: lo que apunte cualquiera del hogar lo veis todos.";
-    $("hMsg").innerHTML = `Compartido con el hogar <b>${esc(KodHogar.formato(KodHogar.codigo()))}</b>. Funciona también sin conexión: los cambios se envían al volver.`;
-    $("hogar").textContent = "Ver código e invitar";
-    $("bMsg").textContent = "Los datos están en el hogar compartido. Puedes exportar una copia por si acaso; al importarla, se añade al hogar.";
+    $("espBtn").textContent = espacio.nombre + " ▾";
+    $("lede").textContent = `Apunta cada animal que veas, con foto o sin ella. Estás en el hogar «${espacio.nombre}»: lo que apunte cualquiera del hogar lo veis todos.`;
+    $("hMsg").innerHTML = `Estás en el hogar <b>${esc(espacio.nombre)}</b> (${esc(KodHogar.formato(espacio.codigo))}). Funciona también sin conexión: los cambios se envían al volver. Tu cuaderno personal sigue guardado en este teléfono.`;
+    $("bMsg").textContent = "Se exporta el hogar en uso. Al importar una copia estando en un hogar, se añade a ese hogar.";
   }
 }
-$("hogar").onclick = () => window.KodHogar ? KodHogar.abrirPanel(HOGAR) : alert("No se ha podido cargar la función de compartir. Revisa la conexión.");
+$("hogar").onclick = $("espBtn").onclick = () => window.KodHogar ? KodHogar.abrirPanel(HOGAR) : alert("No se ha podido cargar la función de compartir. Revisa la conexión.");
 (async () => {
   try { idb = await abrirDB(); nLocales = (await todosLocal()).length; } catch {}
-  const enHogar = window.KodHogar && KodHogar.codigo();
-  if (enHogar) {
-    try { base = await KodHogar.base("cuaderno"); } catch { base = null; }
+  if (window.KodHogar) espacio = KodHogar.activo("cuaderno");
+  if (!espacio.personal) {
+    try { base = await KodHogar.base("cuaderno", espacio.codigo); } catch { base = null; }
     if (base) {
       modo = "hogar"; textosModo();
       base.collection("avistamientos").onSnapshot(s => {
         remotos = s.docs.map(d => ({ id: d.id, ...d.data() })); recargar();
       }, e => { console.error(e); $("status").textContent = e && e.code === "permission-denied" ? "No hay permiso para abrir este hogar." : "Se ha perdido la conexión con el hogar."; });
-    } else $("status").textContent = "No se ha podido abrir el hogar compartido; se muestra el cuaderno de este teléfono.";
+    } else { espacio = { personal: true, nombre: "Personal" }; $("status").textContent = "Sin conexión para abrir el hogar; se muestra tu cuaderno personal."; }
   }
   if (modo === "local") {
     try { if (!idb) throw 0; await recargar(); }
