@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuestras apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1612);--ink:light-dark(#14231b,#e6efe9);--soft:light-dark(#5b6b62,#9fb2a7);--card:light-dark(#f4f7f5,#15221b);--forest:#17422f;--sun:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif}
+header{background:var(--forest);color:#fff;padding:48px max(5vw,20px) 40px}
+h1{font:700 clamp(34px,6vw,52px)/1.05 "Zilla Slab",Georgia,serif;margin:0}
+header p{color:#cfe8d6;margin:10px 0 0;max-width:46ch}
+main{max-width:900px;margin:0 auto;padding:28px max(5vw,20px) 48px;display:grid;gap:14px}
+a.app{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;padding:14px}
+a.app:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ic{width:64px;height:64px;border-radius:14px;background:var(--forest);display:grid;place-items:center}
+a.app b{font:700 22px "Zilla Slab",serif;display:block}
+a.app span{color:var(--soft)}
+.tip{color:var(--soft);font-size:15px;border-top:1px solid var(--card);padding-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nuestras apps</h1>
+  <p>Pequeñas aplicaciones para el día a día. Cada una guarda los datos en tu propio teléfono.</p>
+</header>
+<main>
+  <a class="app" href="cuaderno/">
+    <span class="ic"><svg viewBox="0 0 72 72" width="44" height="44" aria-hidden="true"><rect x="10" y="22" width="52" height="36" rx="8" fill="#cfe8d6"/><rect x="26" y="15" width="20" height="10" rx="3" fill="#cfe8d6"/><circle cx="36" cy="40" r="14" fill="#17422f"/><circle cx="36" cy="40" r="8" fill="#f2b705"/><circle cx="33.5" cy="37.5" r="2.5" fill="#fff"/></svg></span>
+    <span><b>Cuaderno de campo</b><span>Apunta los animales que ves, con foto o sin ella.</span></span>
+  </a>
+  <p class="tip">Para instalar una app en el iPhone: ábrela en Safari, pulsa Compartir y luego «Añadir a pantalla de inicio». En Android: menú de Chrome → «Instalar aplicación».</p>
+</main>
+</body>
+</html>
