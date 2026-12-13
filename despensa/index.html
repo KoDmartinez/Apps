@@ -177,6 +177,7 @@ button{cursor:pointer}
 <div id="sheetRoot"></div>
 <div class="toast" id="toast" hidden></div>
 <input type="file" id="tkFile" accept="image/*" hidden>
+<input type="file" id="tkCam" accept="image/*" capture="environment" hidden>
 
 <script src="../comun/hogar.js"></script>
 <script>
@@ -869,7 +870,11 @@ document.addEventListener("click",async e=>{
     if(!sheetState.confirmDel){sheetState.confirmDel=true;t.textContent="Pulsa otra vez para eliminar";return}
     const p=sheetState.orig;closeSheet();safe(()=>Store.delProducto(p.id),`${p.nombre} eliminado`);return;
   }
-  if(a==="tiquet"){$("#tkFile").click();return}
+  if(a==="tiquet"){hoja("Escanear tiquet",`<p class="small muted" style="margin:0">Pon el tiquet estirado sobre una mesa, con buena luz y entero en la foto.</p>
+    <button class="btn block" data-act="tkCam" style="padding:16px">${ICAM}Hacer foto</button>
+    <button class="btn ghost block" data-act="tkGal" style="padding:16px">Elegir de la galería</button>`);return}
+  if(a==="tkCam"){closeSheet();$("#tkCam").click();return}
+  if(a==="tkGal"){closeSheet();$("#tkFile").click();return}
   if(a==="terminar"){openTerminar();return}
   if(a==="sacarCesta"){for(const c of compra.filter(c=>c.enCesta||c.hecho))Store.putCompra({...c,enCesta:false,hecho:false});return}
   if(a==="sugTodas"){const rs=lastRecs.slice();safe(async()=>{const n=await aLista(rs.map(r=>({nombre:r.nombre,marca:r.marca||"",cantidad:r.sug,unidad:r.unidad,categoria:r.categoria,ubicacion:r.ubicacion})));toast(n===1?"1 producto añadido a la lista":`${n} productos añadidos a la lista`)});return}
@@ -911,7 +916,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="q"){ui.q=e.target.value;render()}
 });
 document.addEventListener("change",async e=>{
-  if(e.target.id==="tkFile"){const f=e.target.files[0];e.target.value="";if(f)escanearTiquet(f);return}
+  if(e.target.id==="tkFile"||e.target.id==="tkCam"){const f=e.target.files[0];e.target.value="";if(f)escanearTiquet(f);return}
   if(e.target.name==="inc"){const it=e.target.closest(".item");if(it)it.classList.toggle("off",!e.target.checked);return}
   if(e.target.id==="impFile"){
     const f=e.target.files[0];e.target.value="";if(!f)return;
