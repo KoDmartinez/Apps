@@ -108,6 +108,49 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(150px + env(safe-area-
 .box .acts{display:flex;flex-wrap:wrap;gap:8px}
 .box .acts button{flex:1 1 auto}
 </style>
+<style>
+.loc{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:10px;margin-bottom:12px}
+.loc .where{display:flex;align-items:center;gap:8px;font-weight:700}
+.loc .where svg{width:20px;height:20px;flex:none;color:var(--act)}
+.loc .where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc .row{display:flex;gap:8px}
+.loc .row input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);min-height:44px}
+.loc .row button{flex:none}
+.places{display:grid;gap:4px}
+.places button{all:unset;cursor:pointer;padding:9px 10px;border-radius:10px;background:var(--bg);font-size:15px;line-height:1.3}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin:2px 0 -2px}
+.chips.tight{margin:6px -16px 8px}
+.res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:8px 0 10px}
+.res b{font:700 20px "Zilla Slab",serif}
+.res span{color:var(--soft);font-size:14px;text-align:right}
+.sp{cursor:pointer;width:100%;text-align:left;font-weight:400;min-height:0;border-radius:12px}
+.sp .obs{font-size:13px;color:var(--soft);text-align:right;line-height:1.2}
+.sp .obs b{font:700 18px "Zilla Slab",serif;color:var(--ink);display:block}
+.visto{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--leaf);color:#17422f}
+.more{width:100%;margin-top:12px;background:var(--card);color:var(--ink)}
+.credit{font-size:13px;color:var(--soft);margin:14px 0 0}
+.credit a{color:inherit}
+</style>
+<section class="view hide" id="v-cerca">
+  <div class="loc">
+    <div class="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="cWhere">Elige dónde buscar</span></div>
+    <button class="btn-forest" id="cGeo">Usar mi ubicación</button>
+    <form class="row" id="cBuscar"><input id="cQ" type="search" placeholder="O busca un pueblo, parque…" aria-label="Buscar un sitio" enterkeyhint="search"><button class="btn-ghost" type="submit">Buscar</button></form>
+    <div class="places" id="cPlaces"></div>
+  </div>
+  <p class="lbl">Distancia</p>
+  <div class="chips tight" id="cRadio"></div>
+  <p class="lbl">Época</p>
+  <div class="chips tight" id="cMes"></div>
+  <p class="lbl">Grupo</p>
+  <div class="chips tight" id="cGrupo"></div>
+  <div class="res"><b id="cTot"></b><span id="cVis"></span></div>
+  <p class="sub" id="cStatus">Usa tu ubicación o busca un sitio para ver qué animales se han observado alrededor.</p>
+  <div id="cList" class="species"></div>
+  <button class="more hide" id="cMore">Ver más especies</button>
+  <p class="credit">Datos de observaciones verificadas de <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a>. La ubicación solo se usa para esta búsqueda y no se guarda en el hogar.</p>
+</section>
+
 <section class="view hide" id="v-mas">
   <div class="box">
     <h2>Espacios y hogares</h2>
@@ -130,7 +173,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(150px + env(safe-area-
 .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;padding:0;border-radius:20px;background:var(--sun);color:var(--sunInk);box-shadow:0 8px 20px rgba(10,30,20,.3);z-index:20;display:grid;place-items:center}
 .fab svg{width:28px;height:28px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bar);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabs .in{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:0 auto}
+.tabs .in{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
 .tab{background:none;padding:6px 4px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--soft);border-radius:12px}
 .tab svg{width:24px;height:24px}
 .tab[aria-current=page]{color:var(--act)}
@@ -139,6 +182,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(150px + env(safe-area-
 <nav class="tabs" aria-label="Secciones"><div class="in">
   <button class="tab" data-v="avist" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Avistamientos</button>
   <button class="tab" data-v="esp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-8 6-14 16-16-1 10-7 16-15 16"/><path d="M4 20l8-8"/></svg>Especies</button>
+  <button class="tab" data-v="cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Cerca</button>
   <button class="tab" data-v="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Más</button>
 </div></nav>
 
@@ -172,6 +216,7 @@ dialog::backdrop{background:rgba(8,20,14,.55)}
 .dbody h3{font-size:28px}
 .dbody p{margin:0}
 .meta{color:var(--soft);font-size:15px}
+.meta a{color:var(--act);font-weight:600}
 .fact{background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px}
 </style>
 <dialog id="nuevo" aria-label="Nuevo avistamiento">
@@ -202,6 +247,20 @@ dialog::backdrop{background:rgba(8,20,14,.55)}
         </div>
         <p class="msg" id="fMsg"></p>
       </form>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dCer">
+  <img id="eImg" alt="" style="display:block;width:100%;max-height:46dvh;object-fit:cover">
+  <div class="sbody dbody">
+    <div class="shead"><h3 id="eNom"></h3><button class="x" id="eX" aria-label="Cerrar">×</button></div>
+    <p><i id="eCie"></i></p>
+    <p class="meta" id="eMeta"></p>
+    <p class="meta" id="eFoto"></p>
+    <p id="eLinks" class="meta"></p>
+    <div class="acts">
+      <button class="btn-sun" id="eVisto">Lo he visto: apuntarlo</button>
     </div>
   </div>
 </dialog>
@@ -357,13 +416,14 @@ $("nuevo").addEventListener("close", resetNuevo);
 $("nuevo").addEventListener("click", e => { if (e.target === $("nuevo") && !ficha) cerrarFicha(); });
 
 /* ---------- pestañas ---------- */
-const TITULOS = { avist: "Avistamientos", esp: "Especies", mas: "Más" };
+const TITULOS = { avist: "Avistamientos", esp: "Especies", cerca: "Cerca de aquí", mas: "Más" };
 function irA(v) {
   if (!TITULOS[v]) v = "avist";
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("hide", el.id !== "v-" + v));
   document.querySelectorAll(".tab").forEach(t => t.dataset.v === v ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
   $("titulo").textContent = TITULOS[v];
-  $("fab").classList.toggle("hide", v === "mas");
+  $("fab").classList.toggle("hide", v === "mas" || v === "cerca");
+  if (v === "cerca") setTimeout(cercaAbierta);
   window.scrollTo(0, 0);
   try { localStorage.setItem("cuaderno-pestana", v); } catch {}
 }
@@ -446,6 +506,7 @@ function render() {
       <div><b>${esc(r.nombre)}</b><span>${esc(fmtF(r.fecha))}${r.lugar ? " · " + esc(r.lugar) : ""}</span></div></button>`).join("")
     : `<div class="empty" style="grid-column:1/-1">${rows.length ? "Nada coincide con la búsqueda." : "El cuaderno está vacío. Pulsa el botón + para apuntar el primer animal."}</div>`;
   $("status").textContent = rows.length ? "Toca un avistamiento para ver la ficha." : "Aún no hay avistamientos.";
+  if (typeof pintarCerca === "function" && !$("v-cerca").classList.contains("hide")) pintarCerca();
 }
 
 $("chips").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { filtro = b.dataset.g; render(); } });
@@ -470,6 +531,146 @@ $("dDel").onclick = async () => {
   const b = $("dDel");
   if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = "¿Seguro? Pulsa otra vez"; return; }
   try { await borrar(actual.id); $("dlg").close(); await recargar(); } catch { b.textContent = "No se pudo borrar"; }
+};
+
+/* ---------- cerca de aquí (iNaturalist) ---------- */
+const RADIOS = [1, 5, 10, 25, 50];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const CGRUPOS = [["", "Todos"], ["Aves", "Aves"], ["Mammalia", "Mamíferos"], ["Reptilia", "Reptiles"], ["Amphibia", "Anfibios"], ["Actinopterygii", "Peces"], ["Insecta", "Insectos"], ["Arachnida", "Arácnidos"], ["Mollusca", "Moluscos"]];
+const ICONIC = { Aves: "Ave", Mammalia: "Mamífero", Reptilia: "Reptil", Amphibia: "Anfibio", Actinopterygii: "Pez", Insecta: "Insecto", Arachnida: "Arácnido", Mollusca: "Molusco" };
+const cer = { lat: null, lng: null, nombre: "", radio: 10, mes: false, grupo: "", pagina: 1, lista: [], total: 0, cargando: false, cargado: "" };
+try { Object.assign(cer, JSON.parse(localStorage.getItem("cuaderno-cerca") || "{}"), { pagina: 1, lista: [], total: 0, cargando: false, cargado: "" }); } catch {}
+const guardarCer = () => { try { localStorage.setItem("cuaderno-cerca", JSON.stringify({ lat: cer.lat, lng: cer.lng, nombre: cer.nombre, radio: cer.radio, mes: cer.mes, grupo: cer.grupo })); } catch {} };
+const mesActual = () => new Date().getMonth() + 1;
+const httpsOk = u => (typeof u === "string" && u.startsWith("https://")) ? u : "";
+
+function chipsCerca() {
+  $("cRadio").innerHTML = RADIOS.map(r => `<button class="chip" data-r="${r}" aria-pressed="${cer.radio === r}">${r} km</button>`).join("");
+  $("cMes").innerHTML = `<button class="chip" data-m="0" aria-pressed="${!cer.mes}">Todo el año</button><button class="chip" data-m="1" aria-pressed="${cer.mes}">En ${MESES[mesActual() - 1]}</button>`;
+  $("cGrupo").innerHTML = CGRUPOS.map(([k, l]) => `<button class="chip" data-g="${k}" aria-pressed="${cer.grupo === k}">${l}</button>`).join("");
+  $("cWhere").textContent = cer.lat == null ? "Elige dónde buscar" : (cer.nombre || `${cer.lat.toFixed(3)}, ${cer.lng.toFixed(3)}`) + ` · ${cer.radio} km`;
+}
+$("cRadio").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { cer.radio = +b.dataset.r; guardarCer(); buscarCerca(); } };
+$("cMes").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { cer.mes = b.dataset.m === "1"; guardarCer(); buscarCerca(); } };
+$("cGrupo").onclick = e => { const b = e.target.closest("[data-g]"); if (b) { cer.grupo = b.dataset.g; guardarCer(); buscarCerca(); } };
+
+function cercaAbierta() { chipsCerca(); if (cer.lat != null && !cer.lista.length && !cer.cargando) buscarCerca(); else pintarCerca(); }
+
+$("cGeo").onclick = () => {
+  if (!navigator.geolocation) { $("cStatus").textContent = "Este navegador no puede dar tu ubicación. Busca un sitio a mano."; return; }
+  $("cGeo").disabled = true; $("cStatus").textContent = "Buscando tu ubicación…";
+  navigator.geolocation.getCurrentPosition(async p => {
+    $("cGeo").disabled = false;
+    cer.lat = +p.coords.latitude.toFixed(4); cer.lng = +p.coords.longitude.toFixed(4); cer.nombre = "Tu ubicación";
+    $("cPlaces").innerHTML = ""; guardarCer(); buscarCerca();
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${cer.lat}&lon=${cer.lng}`);
+      const d = await r.json(), a = d.address || {};
+      const n = a.city || a.town || a.village || a.municipality || a.county || "";
+      if (n) { cer.nombre = "Cerca de " + n; guardarCer(); chipsCerca(); }
+    } catch {}
+  }, err => {
+    $("cGeo").disabled = false;
+    $("cStatus").textContent = err.code === 1 ? "No has dado permiso para usar la ubicación. Puedes activarlo en Ajustes del teléfono o buscar un sitio a mano." : "No he podido saber dónde estás. Prueba otra vez o busca un sitio.";
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+};
+
+$("cBuscar").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("cQ").value.trim(); if (!q) return;
+  $("cPlaces").innerHTML = `<p class="msg">Buscando…</p>`;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=es&q=${encodeURIComponent(q)}`);
+    const d = await r.json();
+    $("cPlaces").innerHTML = d.length ? d.map((p, i) => `<button data-i="${i}">${esc(p.display_name)}</button>`).join("") : `<p class="msg">No encuentro ese sitio.</p>`;
+    $("cPlaces").onclick = ev => {
+      const b = ev.target.closest("[data-i]"); if (!b) return;
+      const p = d[+b.dataset.i];
+      cer.lat = +(+p.lat).toFixed(4); cer.lng = +(+p.lon).toFixed(4); cer.nombre = p.name || String(p.display_name).split(",")[0];
+      $("cPlaces").innerHTML = ""; $("cQ").value = ""; guardarCer(); buscarCerca();
+    };
+  } catch { $("cPlaces").innerHTML = `<p class="msg err">Sin conexión para buscar sitios.</p>`; }
+});
+
+function urlCerca(pagina) {
+  const u = new URLSearchParams({ lat: cer.lat, lng: cer.lng, radius: cer.radio, taxon_id: 1, quality_grade: "research", locale: "es", per_page: 50, page: pagina });
+  if (cer.grupo) u.set("iconic_taxa", cer.grupo);
+  if (cer.mes) u.set("month", mesActual());
+  return "https://api.inaturalist.org/v1/observations/species_counts?" + u;
+}
+let pedido = 0;
+async function buscarCerca(mas) {
+  chipsCerca();
+  if (cer.lat == null) return;
+  const id = ++pedido;
+  if (!mas) { cer.pagina = 1; cer.lista = []; cer.total = 0; $("cList").innerHTML = ""; }
+  cer.cargando = true; $("cMore").classList.add("hide");
+  $("cStatus").textContent = "Consultando observaciones…";
+  try {
+    const r = await fetch(urlCerca(cer.pagina));
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if (id !== pedido) return;
+    cer.total = d.total_results || 0;
+    cer.lista = cer.lista.concat((d.results || []).filter(x => x && x.taxon).map(x => ({
+      id: x.taxon.id, n: x.count, cientifico: String(x.taxon.name || ""),
+      nombre: String(x.taxon.preferred_common_name || x.taxon.name || ""),
+      grupo: ICONIC[x.taxon.iconic_taxon_name] || "Otro",
+      foto: httpsOk(x.taxon.default_photo && x.taxon.default_photo.square_url),
+      fotoG: httpsOk(x.taxon.default_photo && x.taxon.default_photo.medium_url),
+      autor: String((x.taxon.default_photo && x.taxon.default_photo.attribution) || ""),
+      wiki: httpsOk(x.taxon.wikipedia_url && String(x.taxon.wikipedia_url).replace(/^http:/, "https:"))
+    })));
+    cer.cargado = "ok";
+  } catch (e) {
+    if (id !== pedido) return;
+    cer.cargado = "error";
+  } finally { if (id === pedido) { cer.cargando = false; pintarCerca(); } }
+}
+$("cMore").onclick = () => { cer.pagina++; buscarCerca(true); };
+
+function yaVisto(t) {
+  const c = t.cientifico.toLowerCase(), n = t.nombre.toLowerCase();
+  return rows.some(r => (r.cientifico && r.cientifico.toLowerCase() === c) || r.nombre.toLowerCase() === n);
+}
+function pintarCerca() {
+  if (cer.lat == null) { $("cTot").textContent = ""; $("cVis").textContent = ""; return; }
+  if (cer.cargado === "error") { $("cStatus").textContent = "No he podido consultar iNaturalist. Revisa la conexión y vuelve a probar."; }
+  else if (!cer.cargando) {
+    const ep = cer.mes ? `en ${MESES[mesActual() - 1]}` : "en cualquier época";
+    $("cStatus").textContent = cer.total ? `Especies observadas a menos de ${cer.radio} km, ${ep}, ordenadas de más a menos frecuentes.` : `No hay observaciones verificadas a menos de ${cer.radio} km ${ep}. Prueba con más distancia.`;
+  }
+  const vistos = cer.lista.filter(yaVisto).length;
+  $("cTot").textContent = cer.total ? `${cer.total} especies` : "";
+  $("cVis").textContent = cer.lista.length ? `has visto ${vistos} de las ${cer.lista.length} primeras` : "";
+  $("cList").innerHTML = cer.lista.map((t, i) => `<button class="sp" data-c="${i}">
+      ${t.foto ? `<img src="${t.foto}" alt="" loading="lazy">` : `<span class="ph">${ph(t.nombre)}</span>`}
+      <div><b>${esc(t.nombre)}</b><small>${esc(t.cientifico)}</small>${yaVisto(t) ? `<span class="visto">Ya lo has visto</span>` : ""}</div>
+      <span class="obs"><b>${t.n}</b>obs.</span></button>`).join("");
+  $("cMore").classList.toggle("hide", cer.cargando || cer.lista.length >= cer.total || !cer.lista.length);
+}
+let cerActual = null;
+$("cList").onclick = e => {
+  const b = e.target.closest("[data-c]"); if (!b) return;
+  const t = cer.lista[+b.dataset.c]; cerActual = t;
+  $("eImg").src = t.fotoG || t.foto; $("eImg").classList.toggle("hide", !(t.fotoG || t.foto));
+  $("eNom").textContent = t.nombre; $("eCie").textContent = t.cientifico;
+  $("eMeta").textContent = `${t.grupo} · ${t.n} observaciones a menos de ${cer.radio} km${yaVisto(t) ? " · ya está en tu cuaderno" : ""}`;
+  $("eFoto").textContent = t.autor ? "Foto: " + t.autor : "";
+  $("eLinks").innerHTML = `<a href="https://www.inaturalist.org/taxa/${encodeURIComponent(t.id)}" target="_blank" rel="noopener">Ver en iNaturalist</a>${t.wiki ? ` · <a href="${esc(t.wiki)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}`;
+  $("dCer").showModal();
+};
+$("eX").onclick = () => $("dCer").close();
+$("dCer").addEventListener("click", e => { if (e.target === $("dCer")) $("dCer").close(); });
+$("eVisto").onclick = () => {
+  const t = cerActual; if (!t) return;
+  $("dCer").close();
+  ficha = { blob: null }; abrirFicha(false);
+  $("fNom").value = t.nombre; $("fCie").value = t.cientifico;
+  $("fCla").value = GRUPOS.includes(t.grupo) ? t.grupo : "Otro";
+  if (cer.nombre && cer.nombre !== "Tu ubicación") $("fLug").value = cer.nombre.replace(/^Cerca de /, "");
+  idbox(`<b>${esc(t.nombre)}</b> rellenado desde la búsqueda de cerca. Revisa la fecha y el lugar y guarda.`);
+  $("nuevo").showModal();
 };
 
 /* ---------- copia de seguridad ---------- */
