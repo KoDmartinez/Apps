@@ -86,6 +86,14 @@ input[type=text],input[type=number],select{width:100%;border:1.5px solid var(--l
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips button{min-height:36px;border-radius:99px;font-size:14px;padding:0 12px;background:var(--card);color:var(--ink);font-weight:600}
 .chips button[aria-pressed=true]{background:var(--teal);color:#fff}
+.vl{border:2px dashed var(--line);border-radius:16px;padding:14px;margin:6px 0 4px;display:grid;gap:8px}
+.vl.ok{border-style:solid;border-color:var(--act)}
+.vl p{margin:0}
+.vl .t{font:700 19px "Zilla Slab",serif}
+.per{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.per small{color:var(--soft);font-size:13px}
+.per .gap{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;background:var(--card);color:var(--soft)}
 /* tabla por edades */
 .edades{display:grid;gap:4px;margin-top:6px}
 .ed{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px;padding:4px 6px;border-radius:8px;background:none;color:inherit;min-height:40px;text-align:left;font-weight:400}
@@ -169,14 +177,15 @@ dialog::backdrop{background:rgba(5,20,18,.55)}
 
   <div class="sec">
     <h2>Tus datos</h2>
-    <p class="sub">Los años cotizados salen en tu informe de vida laboral (app o web de la Seguridad Social).</p>
+    <div class="vl" id="vlBox"></div>
+    <input type="file" id="vlFile" accept="application/pdf,.pdf" class="hide">
     <div class="in2">
       <div class="f"><label for="nombre">Nombre del escenario</label><input type="text" id="nombre" data-k="nombre" maxlength="40"></div>
       <div class="f"><label for="persona">Persona</label><input type="text" id="persona" data-k="persona" maxlength="30" placeholder="Tu nombre"></div>
     </div>
     <div class="f"><span class="lab">Fecha de nacimiento</span>
       <div class="in2"><select id="nacM" data-k="nacM" data-t="n" aria-label="Mes de nacimiento"></select><select id="nacA" data-k="nacA" data-t="n" aria-label="Año de nacimiento"></select></div></div>
-    <div class="f"><span class="lab">Cotizado hasta hoy</span>
+    <div class="f" id="fCot"><span class="lab">Cotizado hasta hoy (o sube tu vida laboral arriba)</span>
       <div class="in2"><label class="lab" style="display:grid;gap:3px;font-weight:400">Años<input type="number" id="cotA" data-k="cotA" data-t="n" min="0" max="50" inputmode="numeric"></label><label class="lab" style="display:grid;gap:3px;font-weight:400">Meses<input type="number" id="cotM" data-k="cotM" data-t="n" min="0" max="11" inputmode="numeric"></label></div></div>
     <div class="f"><span class="lab">Sexo (solo cambia cómo se rellenan los meses sin cotizar)</span>
       <div class="seg" role="radiogroup" data-k="sexo"><button data-v="h">Hombre</button><button data-v="m">Mujer</button></div></div>
@@ -270,12 +279,13 @@ dialog::backdrop{background:rgba(5,20,18,.55)}
       <li><b>Anticipada voluntaria:</b> hasta 2 años antes, con 35 años cotizados. Recorte por cada mes de adelanto: del 2,81 % al 21 % según años cotizados.</li>
       <li><b>Demorada:</b> un 4 % más por cada año completo después de la edad ordinaria.</li>
       <li><b>Meses sin cotizar</b> dentro del periodo: si eres asalariado, los 48 primeros cuentan con la base mínima y el resto con la mitad (mujeres: 60 meses al 100 % y 24 al 80 %). Si eres autónomo cuentan como cero, salvo 6 meses tras dejar la actividad.</li>
+      <li><b>Vida laboral:</b> si subes el PDF, se usan las fechas reales de cada periodo (trabajo, paro cobrado, vacaciones no disfrutadas) y los meses sin cotizar quedan donde estuvieron. Los contratos a tiempo parcial cuentan enteros para los años cotizados y con su porcentaje para la base. Si en la fecha del informe seguías de alta, se supone que sigues así hasta hoy. El PDF se lee en el propio móvil: no se guarda ni se envía; solo se quedan las fechas, los días y el nombre de cada empresa (no el DNI, el número de la Seguridad Social ni la dirección).</li>
       <li><b>Requisitos:</b> 15 años cotizados, 2 de ellos en los últimos 15 años.</li>
       <li><b>Cifras de 2026:</b> base mínima 1.424,40 €, base máxima 5.101,20 €, pensión máxima 3.359,60 € al mes (14 pagas). Pensión mínima con 65 años: 936,20 € sin cónyuge, 1.256,60 € con cónyuge a cargo, 888,70 € con cónyuge no a cargo; el complemento para llegar a ella es como mucho 628,80 € y solo si tus otros ingresos no pasan de 9.442 € al año (11.013 € con cónyuge a cargo).</li>
       <li><b>Euros de hoy:</b> todo se calcula descontando la inflación. La base máxima sube un 1,2 % al año por encima de la inflación y la pensión máxima un 0,115 % hasta 2050. Los 24 últimos meses no se actualizan con la inflación, como en el cálculo real.</li>
       <li><b>Cuotas:</b> asalariado, tú pagas un 6,5 % de la base (contrato indefinido) y la empresa alrededor del 32 %. Autónomo, 31,5 % de la base que elijas dentro del tramo de tu rendimiento (tabla de 2026, con un 7 % de gastos genéricos).</li>
     </ul>
-    <p class="note">Es una estimación con las reglas de 2026 y supone que no cambian. No incluye la jubilación anticipada involuntaria ni otras modalidades (parcial, activa, profesiones con coeficientes), ni el IRPF. Supone que los años que ya llevas cotizados son seguidos y llegan hasta hoy. Para tu cifra oficial, usa el simulador de la Seguridad Social (Tu Seguridad Social).</p>
+    <p class="note">Es una estimación con las reglas de 2026 y supone que no cambian. No incluye la jubilación anticipada involuntaria ni otras modalidades (parcial, activa, profesiones con coeficientes), ni el IRPF. Si no subes tu vida laboral, supone que los años que ya llevas cotizados son seguidos y llegan hasta hoy. Para tu cifra oficial, usa el simulador de la Seguridad Social (Tu Seguridad Social).</p>
   </div>
 </section>
 </main>
@@ -288,6 +298,13 @@ dialog::backdrop{background:rgba(5,20,18,.55)}
   <button class="tab" data-v="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Más</button>
 </div></nav>
 
+<dialog id="dVL" aria-label="Tu vida laboral">
+  <div class="grip"></div>
+  <div class="sbody">
+    <div class="shead"><h2>Tu vida laboral</h2><button class="x" id="vlClose" aria-label="Cerrar">×</button></div>
+    <div id="vlBody"></div>
+  </div>
+</dialog>
 <dialog id="dEsc" aria-label="Escenario">
   <div class="grip"></div>
   <div class="sbody">
@@ -305,7 +322,7 @@ dialog::backdrop{background:rgba(5,20,18,.55)}
 <script>
 {
 /* ================= normativa (2026) ================= */
-const HOY = 2026 * 12 + 11;                 // diciembre de 2026, en meses absolutos (año*12 + mes-1)
+const HOY_D = new Date(), HOY = HOY_D.getFullYear() * 12 + HOY_D.getMonth();   // mes actual, en meses absolutos (año*12 + mes-1)
 const N = {
   baseMin: 1424.40, baseMax: 5101.20, penMax: 3359.60,
   baseMaxSube: 0.012, penMaxSube: 0.00115,   // por encima de la inflación, hasta 2050
@@ -331,13 +348,52 @@ const pc = (v, d = 1) => (+v).toLocaleString("es-ES", { maximumFractionDigits: d
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const edadTxt = m => { const a = Math.floor(m / 12), r = m % 12; return a + " años" + (r ? ` y ${r} ${r === 1 ? "mes" : "meses"}` : ""); };
 const fechaTxt = t => MESES[t % 12] + " de " + Math.floor(t / 12);
-const anosTxt = m => { const a = Math.floor(m / 12), r = m % 12; return a + " años" + (r ? ` y ${r} m` : ""); };
+const anosTxt = m => { m = Math.round(m); const a = Math.floor(m / 12), r = m % 12; return a ? a + (a === 1 ? " año" : " años") + (r ? ` y ${r} m` : "") : `${r} ${r === 1 ? "mes" : "meses"}`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const DEF = { nombre: "Mi escenario", persona: "", nacA: 1990, nacM: 1, sexo: "h", cotA: 10, cotM: 0, reg: "ag", bruto: 30000, usarBase: false, base: 2500,
   rend: 24000, pos: 0, crec: 0.5, pasOtra: false, basePas: 1800, dejaModo: "jub", dejaEdad: 60, conv: false, jubModo: "ord", jubEdad: 804, inf: 2, fam: "sin", estrella: false };
 const norm = e => { const o = { ...DEF, ...e }; for (const k of Object.keys(DEF)) if (typeof DEF[k] === "number") o[k] = Number.isFinite(+o[k]) ? +o[k] : DEF[k]; return o; };
+
+/* ================= vida laboral ================= */
+const MESN = { enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12 };
+function leerVL(txt) {
+  const t = txt.replace(/\s+/g, " ");
+  const f = t.match(/al d[ií]a (\d{1,2}) de (\w+) de (\d{4})/i), n = t.match(/nacido\/a el (\d{1,2}) de (\w+) de (\d{4})/i);
+  if (!/INFORME DE VIDA LABORAL/i.test(t) || !f || !MESN[f[2].toLowerCase()]) return null;
+  const iso = (d, m, y) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const num = x => +x.replace(/\./g, "");
+  const ta = t.match(/durante un total de .*?([\d.]+) d[ií]as/i), tc = t.match(/efectivamente computables.*? es de .*?([\d.]+) d[ií]as/i);
+  const re = /\b(GENERAL|AUTONOMOS?|AUTÓNOMOS?|AGRARIO|MAR|CARB[OÓ]N|HOGAR)\s+(\d{11}|-{3,})\s+(.*?)\s*(\d{2}\.\d{2}\.\d{4})\s+(\d{2}\.\d{2}\.\d{4})\s+(\d{2}\.\d{2}\.\d{4}|-{3})\s+(\S+)\s+(\S+)\s+(\S+)\s+([\d.]+)(?=\s|$)/g;
+  const d2i = x => { const [d, m, y] = x.split("."); return `${y}-${m}-${d}`; };
+  const per = []; let x;
+  while ((x = re.exec(t))) {
+    const nom = x[3].trim().replace(/^-+\s*/, "");
+    per.push({ reg: /^AUT/.test(x[1]) ? "A" : x[1][0] === "G" ? "G" : "O", nom: nom.slice(0, 60), tipo: /DESEMPLEO/i.test(nom) ? "paro" : /VACACIONES/i.test(nom) ? "vac" : "trab",
+      ini: d2i(x[5]), fin: x[6].startsWith("-") ? null : d2i(x[6]), ctp: /^\d+(,\d+)?$/.test(x[8]) ? parseFloat(x[8].replace(",", ".")) : 100, dias: num(x[10]) });
+  }
+  if (!per.length) return null;
+  return { fecha: iso(f[1], MESN[f[2].toLowerCase()], f[3]), nac: n ? iso(n[1], MESN[n[2].toLowerCase()], n[3]) : null, diasAlta: ta ? num(ta[1]) : null, dias: tc ? num(tc[1]) : (ta ? num(ta[1]) : null), per };
+}
+const diaN = iso => Math.floor(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5);
+const mesDe = d => { const x = new Date(d * 864e5); return x.getUTCFullYear() * 12 + x.getUTCMonth(); };
+const diasMes = t => new Date(Date.UTC(Math.floor(t / 12), t % 12 + 1, 0)).getUTCDate();
+const memoVL = new Map();
+// meses pasados con cotización: [mes, peso (parte del mes de alta), factor de base (jornada)]
+function mascaraVL(vl) {
+  const key = JSON.stringify(vl) + HOY; if (memoVL.has(key)) return memoVL.get(key);
+  const fin0 = Math.floor(Date.UTC(Math.floor(HOY / 12), HOY % 12, 1) / 864e5) - 1;   // último día del mes pasado
+  const dias = new Set(), bf = new Map();
+  for (const p of vl.per) {
+    const a = diaN(p.ini), b = Math.min(p.fin ? diaN(p.fin) : fin0, fin0);
+    for (let d = a; d <= b; d++) { dias.add(d); const m = mesDe(d); bf.set(m, (bf.get(m) || 0) + p.ctp / 100); }
+  }
+  const pm = new Map(); for (const d of dias) { const m = mesDe(d); pm.set(m, (pm.get(m) || 0) + 1); }
+  const out = [...pm].filter(([m]) => m < HOY).sort((a, b) => a[0] - b[0]).map(([m, n]) => [m, Math.min(1, n / diasMes(m)), Math.min(1, bf.get(m) / diasMes(m))]);
+  const r = { meses: out, total: out.reduce((a, x) => a + x[1], 0), dias: dias.size, abiertos: vl.per.filter(p => !p.fin) };
+  memoVL.set(key, r); return r;
+}
 
 /* ================= cálculo ================= */
 function baseHoy(e) {
@@ -350,13 +406,15 @@ const maxReal = (t, v0, sube) => v0 * (1 + sube) ** (clamp(Math.floor(t / 12), 2
 
 function calc(e, o = {}) {
   const B = e.nacA * 12 + e.nacM - 1;
-  const c0 = clamp(Math.round(e.cotA) * 12 + Math.round(e.cotM), 0, Math.max(0, HOY - B - 192));
+  const mv = e.vl && e.vl.per ? mascaraVL(e.vl) : null;
+  const c0 = mv ? mv.total : clamp(Math.round(e.cotA) * 12 + Math.round(e.cotM), 0, Math.max(0, HOY - B - 192));
+  const pas = mv ? mv.meses.map(([m, w, f]) => [m, m + 1, "p", w, f]) : (c0 ? [[HOY - c0, HOY, "p", 1, 1]] : []);
   const trab = e.reg !== "no";
   const b0 = baseHoy(e) + (o.dBase || 0);
   const W0 = e.dejaModo === "edad" ? B + e.dejaEdad * 12 : Infinity;
   const finTrab = R => trab ? Math.max(HOY, Math.min(W0, R)) : HOY;
-  const segs = R => { const W = finTrab(R), s = []; if (c0) s.push([HOY - c0, HOY, "p"]); if (W > HOY) s.push([HOY, W, "w"]); if (e.conv && W < R) s.push([W, R, "c"]); return s; };
-  const cot = (s, a, b) => s.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, b) - Math.max(x, a)), 0);
+  const segs = R => { const W = finTrab(R), s = []; s.push(...pas); if (W > HOY) s.push([HOY, W, "w"]); if (e.conv && W < R) s.push([W, R, "c"]); return s; };
+  const cot = (s, a, b) => s.reduce((n, [x, y, , w = 1]) => n + Math.max(0, Math.min(y, b) - Math.max(x, a)) * w, 0);
   const ordDe = s => { const t65 = B + 780, c65 = cot(s, -1e9, t65); return Math.floor(t65 / 12) >= 2027 ? (c65 >= 462 ? 780 : 804) : (c65 >= 459 ? 780 : 802); };
   const avisos = [];
   // edad ordinaria (depende de lo cotizado a los 65, que depende de cuándo dejas de trabajar)
@@ -387,10 +445,10 @@ function calc(e, o = {}) {
   const integra = e.reg !== "au";
   const meses = [];
   for (let i = 348; i >= 1; i--) {
-    const t = R - i; let tipo = null;
-    for (const [x, y, k] of s) if (t >= x && t < y) { tipo = k; break; }
+    const t = R - i; let tipo = null, fb = 1;
+    for (const [x, y, k, , f = 1] of s) if (t >= x && t < y) { tipo = k; fb = f; break; }
     let b = null;
-    if (tipo === "p") b = e.pasOtra ? e.basePas : (trab ? bW(t) : N.baseMin);
+    if (tipo === "p") b = (e.pasOtra ? e.basePas : (trab ? bW(t) : N.baseMin)) * fb;
     else if (tipo === "w") b = bW(t);
     else if (tipo === "c") b = bConv;
     meses.push({ i, b, upd: i <= 24 ? (1 + inf) ** (-i / 12) : (1 + inf) ** (-25 / 12) });
@@ -492,6 +550,8 @@ function visibles() {
   $("fPas").classList.toggle("hide", !e.pasOtra);
   $("fDeja").classList.toggle("hide", e.dejaModo !== "edad" || e.reg === "no");
   $("bruto").closest(".f").classList.toggle("hide", e.usarBase);
+  $("fCot").classList.toggle("hide", !!e.vl);
+  pintarVL();
   for (const k of ["bruto", "rend", "pos", "crec", "inf", "dejaEdad"]) $("o-" + k).innerHTML = FMT[k](e[k]);
 }
 document.addEventListener("input", ev => {
@@ -521,6 +581,79 @@ document.addEventListener("click", ev => {
   const ed = ev.target.closest("[data-ed]");
   if (ed && cur) { cur.jubModo = "edad"; cur.jubEdad = +ed.dataset.ed; cambiado(); }
 });
+
+/* ================= subir vida laboral ================= */
+const fechaCorta = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "hoy";
+const REGN = { G: "General", A: "Autónomos", O: "Otro régimen" };
+function pintarVL() {
+  const e = cur, box = $("vlBox");
+  if (!e.vl) {
+    box.className = "vl";
+    box.innerHTML = `<p class="t">Sube tu vida laboral</p><p class="note" style="margin:0">Así se usan tus años y tus periodos reales. Descárgala en PDF desde la app o la web de la Seguridad Social (Import@ss, «Informe de vida laboral»). Se lee en este móvil: el PDF no se guarda ni se envía.</p><div class="acts"><button class="btn-teal" data-vl="subir">Subir PDF de vida laboral</button></div><p class="note hide" id="vlMsg"></p>`;
+    return;
+  }
+  const mv = mascaraVL(e.vl), ab = mv.abiertos, regs = [...new Set(ab.map(p => p.reg))];
+  const meses = HOY - (+e.vl.fecha.slice(0, 4) * 12 + +e.vl.fecha.slice(5, 7) - 1);
+  box.className = "vl ok";
+  box.innerHTML = `<p class="t">Vida laboral del ${fechaCorta(e.vl.fecha)}</p>
+    <p><b>${anosTxt(mv.total)}</b> cotizados hasta hoy · ${e.vl.per.length} periodos</p>
+    ${ab.length ? `<p class="note" style="margin:0">En la fecha del informe seguías de alta en ${ab.map(p => `${REGN[p.reg]} (${esc(p.nom)})`).join(" y ")}: se cuenta hasta hoy.${regs.length > 1 ? " Estás en dos regímenes a la vez: abajo, en «Lo que cotizas ahora», elige por cuál calcular desde hoy." : ""}</p>` : `<p class="note" style="margin:0">En la fecha del informe no estabas de alta.</p>`}
+    ${meses > 6 ? `<p class="note" style="margin:0;color:var(--warn)">El informe tiene ${meses} meses. Si has cambiado de trabajo, sube uno nuevo.</p>` : ""}
+    <div class="acts"><button class="btn-teal" data-vl="ver">Ver periodos</button><button class="btn-ghost" data-vl="subir">Actualizar</button><button class="btn-bad" data-vl="quitar">Quitar</button></div><p class="note hide" id="vlMsg"></p>`;
+}
+let pdfjs = null;
+async function cargarPdfjs() {
+  if (pdfjs) return pdfjs;
+  const u = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/";
+  pdfjs = await import(u + "pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = u + "pdf.worker.min.mjs";
+  return pdfjs;
+}
+function vlMsg(t, mal) { const m = $("vlMsg"); if (!m) return; m.classList.remove("hide"); m.style.color = mal ? "var(--bad)" : ""; m.textContent = t; }
+$("vlFile").onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f || !cur) return;
+  vlMsg("Leyendo el PDF…");
+  let txt = "";
+  try {
+    const lib = await cargarPdfjs();
+    const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); txt += c.items.map(it => it.str + (it.hasEOL ? "\n" : " ")).join("") + "\n"; }
+  } catch (err) { console.error(err); vlMsg(pdfjs ? "No se ha podido abrir el PDF." : "No se ha podido cargar el lector de PDF. Revisa la conexión e inténtalo otra vez.", true); return; }
+  const vl = leerVL(txt);
+  if (!vl) { vlMsg("Este PDF no parece un informe de vida laboral de la Seguridad Social.", true); return; }
+  cur.vl = vl;
+  if (vl.nac) { cur.nacA = +vl.nac.slice(0, 4); cur.nacM = +vl.nac.slice(5, 7); }
+  const mv = mascaraVL(vl); cur.cotA = Math.floor(Math.round(mv.total) / 12); cur.cotM = Math.round(mv.total) % 12;
+  const regs = [...new Set(mv.abiertos.map(p => p.reg))];
+  if (regs.length === 1 && regs[0] === "A") cur.reg = "au"; else if (regs.length === 1 && regs[0] === "G") cur.reg = "ag";
+  pintarForm(); cambiado();
+};
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-vl]"); if (!b || !cur) return;
+  const a = b.dataset.vl;
+  if (a === "subir") $("vlFile").click();
+  if (a === "quitar" && confirm("¿Quitar la vida laboral de este escenario? Volverás a poner los años a mano.")) { delete cur.vl; pintarForm(); cambiado(); }
+  if (a === "ver") { $("vlBody").innerHTML = htmlPeriodos(cur.vl); $("dVL").showModal(); }
+});
+$("vlClose").onclick = () => $("dVL").close();
+function htmlPeriodos(vl) {
+  const mv = mascaraVL(vl), fin0 = Math.floor(Date.UTC(Math.floor(HOY / 12), HOY % 12, 1) / 864e5) - 1;
+  // tramos seguidos con cotización y huecos entre ellos
+  const iv = vl.per.map(p => [diaN(p.ini), Math.min(p.fin ? diaN(p.fin) : fin0, fin0)]).sort((a, b) => a[0] - b[0]), m = [];
+  for (const [a, b] of iv) { if (m.length && a <= m[m.length - 1][1] + 1) m[m.length - 1][1] = Math.max(m[m.length - 1][1], b); else m.push([a, b]); }
+  const iso = d => new Date(d * 864e5).toISOString().slice(0, 10), dur = n => n >= 60 ? anosTxt(n / 30.4375) : n + " días";
+  let h = `<p class="sub" style="margin:0">Informe del ${fechaCorta(vl.fecha)}. Según el informe: ${vl.diasAlta != null ? vl.diasAlta.toLocaleString("es-ES") : "—"} días de alta${vl.dias !== vl.diasAlta ? `, ${vl.dias.toLocaleString("es-ES")} computables (sin contar dos veces los días con dos empleos a la vez y con la parte de jornada en los contratos parciales)` : ""}. Para la jubilación, los contratos a tiempo parcial cuentan enteros: aquí salen <b>${mv.dias.toLocaleString("es-ES")} días</b> (${anosTxt(mv.total)}) hasta hoy.</p>`;
+  h += `<div class="card"><h2>Cuándo has cotizado</h2>`;
+  const rows = [];
+  for (let i = m.length - 1; i >= 0; i--) {
+    rows.push(`<div class="per"><span>${fechaCorta(iso(m[i][0]))} – ${m[i][1] >= fin0 && vl.per.some(p => !p.fin) ? "hoy" : fechaCorta(iso(m[i][1]))}</span><b>${dur(m[i][1] - m[i][0] + 1)}</b></div>`);
+    if (i > 0) { const g = m[i][0] - m[i - 1][1] - 1; if (g > 0) rows.push(`<div class="per gap"><span>Sin cotizar</span><b>${dur(g)}</b></div>`); }
+  }
+  h += rows.join("") + `</div><div class="card"><h2>Periodos del informe</h2>`;
+  const TIP = { trab: "Trabajo", paro: "Paro cobrado", vac: "Vacaciones" };
+  h += [...vl.per].sort((a, b) => b.ini.localeCompare(a.ini)).map(p => `<div class="per"><span><span class="tag">${REGN[p.reg]}</span><span class="tag">${TIP[p.tipo]}</span>${p.ctp < 100 ? `<span class="tag">${String(p.ctp).replace(".", ",")} % jornada</span>` : ""}<br>${esc(p.nom)}<br><small>${fechaCorta(p.ini)} – ${p.fin ? fechaCorta(p.fin) : "sigue"}</small></span><b>${p.dias.toLocaleString("es-ES")} días</b></div>`).join("");
+  return h + `</div>`;
+}
 
 /* ================= pintar resultado ================= */
 let r0 = null;
@@ -719,7 +852,7 @@ $("hogar").onclick = $("espBtn").onclick = () => window.KodHogar ? KodHogar.abri
   if (window.KodHogar) KodHogar.revisarInvitacion(HOGAR);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
-window.__jub = { calc, norm, baseHoy };
+window.__jub = { calc, norm, baseHoy, leerVL, mascaraVL };
 }
 </script>
 </body>
