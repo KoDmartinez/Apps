@@ -197,6 +197,48 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+/* ---------- nombres naturales y clave de producto ---------- */
+// marcas: se quitan del nombre y pasan al campo marca
+const MARCAS=["hacendado","deliplus","bosque verde","compy","pascual","central lechera asturiana","lechera asturiana","asturiana","puleva","kaiku","larsa","feiraco","leche rio","danone","activia","danet","nestle","la lechera","carrefour","milbona","auchan","alcampo","eroski","consum","bonpreu","aliada","el corte ingles","hipercor","ifa eliges","lidl","aldi","gallo","garofalo","barilla","brillante","sos","la fallera","orlando","solis","apis","isabel","calvo","campofrio","elpozo","el pozo","casa tarradellas","tarradellas","bimbo","coca cola","coca-cola","pepsi","fanta","aquarius","nestea","mahou","estrella damm","estrella galicia","damm","san miguel","heineken","cruzcampo","font vella","bezoya","lanjaron","solan de cabras","nocilla","nutella","cola cao","colacao","nescafe","marcilla","saimaza","president","burgo de arias","el caserio","philadelphia","alpro","don simon","granini","hellmanns","ybarra","koipe","carbonell","la masia","dcoop","gullon","artiach","fontaneda","kelloggs","special k","chocapic","ariel","skip","dixan","colon","wipp","fairy","mimosin","flor","scottex","renova","colhogar","nivea","sanex","dove","colgate","oral b","oral-b","signal","h&s"];
+const MARCA_RE=new RegExp("(^|\\s)("+MARCAS.slice().sort((a,b)=>b.length-a.length).map(m=>m.replace(/[.*+?^${}()|[\]\\&-]/g,"\\$&")).join("|")+")(?=\\s|$)","g");
+// abreviaturas típicas de tiquet -> palabra completa
+const ABREV={semi:"semidesnatada",semid:"semidesnatada",semides:"semidesnatada",semidesn:"semidesnatada",semidesnat:"semidesnatada",sdesn:"semidesnatada",desn:"desnatada",desnat:"desnatada",dsn:"desnatada",ent:"entera",enter:"entera",
+  lch:"leche",lech:"leche",lec:"leche",yog:"yogur",yogu:"yogures",yogures:"yogures",nat:"natural",natur:"natural",tom:"tomate",tomat:"tomate",trit:"triturado",tritur:"triturado",frit:"frito",
+  pech:"pechuga",pechug:"pechuga",poll:"pollo",fil:"filetes",filet:"filetes",tern:"ternera",cerd:"cerdo",hamb:"hamburguesa",hambur:"hamburguesas",jam:"jamon",serr:"serrano",chor:"chorizo",salch:"salchichas",
+  qso:"queso",ques:"queso",lonch:"lonchas",lonc:"lonchas",rall:"rallado",mozz:"mozzarella",mozzar:"mozzarella",huev:"huevos",hvos:"huevos",hvo:"huevos",fresc:"frescos",
+  integ:"integral",integr:"integral",maca:"macarrones",macarr:"macarrones",macarron:"macarrones",espag:"espaguetis",espaguet:"espaguetis",garb:"garbanzos",garbanz:"garbanzos",lent:"lentejas",lentej:"lentejas",
+  acei:"aceite",aceit:"aceite",oliv:"oliva",virg:"virgen",azuc:"azucar",harin:"harina",cerv:"cerveza",cerve:"cerveza",refr:"refresco",refres:"refresco",zum:"zumo",naran:"naranja",nja:"naranja",
+  manz:"manzana",manzan:"manzana",plat:"platano",platan:"platano",patat:"patatas",ceb:"cebolla",ceboll:"cebolla",zanah:"zanahoria",zanahor:"zanahoria",lechug:"lechuga",pim:"pimiento",pimient:"pimiento",
+  deterg:"detergente",detergen:"detergente",liq:"liquido",liquid:"liquido",suav:"suavizante",suaviz:"suavizante",hig:"higienico",higien:"higienico",serv:"servilletas",servill:"servilletas",
+  gall:"galletas",gallet:"galletas",choc:"chocolate",chocol:"chocolate",mantq:"mantequilla",mantequ:"mantequilla",mant:"mantequilla",cong:"congelado",congel:"congelado",
+  bols:"bolsas",bas:"basura",friegas:"friegasuelos",lavav:"lavavajillas",lavavaj:"lavavajillas",champ:"champu",champo:"champu",dent:"dental",cafe:"cafe",cap:"capsulas",caps:"capsulas"};
+// palabras de formato o envase que no forman parte del nombre
+const RELLENO=new Set(["brik","brick","bot","botella","pack","pck","pk","uht","pet","tetra","bote","lata","band","bandeja","bdj","bdja","malla","bolsa","ud","uds","unid","x","n","ml","cl","kg","gr","g","l","litro","litros","grs","envase","formato","ahorro","familiar","oferta","promo","eco"]);
+const ACENTOS={jamon:"jamón",platano:"plátano",azucar:"azúcar",liquido:"líquido",higienico:"higiénico",champu:"champú",cafe:"café",capsulas:"cápsulas",melon:"melón",limon:"limón",atun:"atún",salmon:"salmón",jabon:"jabón",lejia:"lejía",maiz:"maíz",melocoton:"melocotón",platanos:"plátanos",limones:"limones",melones:"melones",calabacin:"calabacín",brocoli:"brócoli",mantequilla:"mantequilla",espinacas:"espinacas",pan:"pan"};
+const FRASES=[[/\bpechuga pollo\b/,"pechuga de pollo"],[/\bmuslo pollo\b/,"muslo de pollo"],[/\baceite oliva\b/,"aceite de oliva"],[/\baceite girasol\b/,"aceite de girasol"],[/\bpapel cocina\b/,"papel de cocina"],[/\bpan molde\b/,"pan de molde"],
+  [/\bzumo naranja\b/,"zumo de naranja"],[/\bzumo pina\b/,"zumo de piña"],[/\bqueso lonchas\b/,"queso en lonchas"],[/\bbolsas basura\b/,"bolsas de basura"],[/\bpasta dental\b/,"pasta de dientes"],[/\bleche semidesnatada desnatada\b/,"leche semidesnatada"],[/\bsemidesnatada desnatada\b/,"semidesnatada"],[/\bcarne picada\b/,"carne picada"],[/\bfilete(s)? pollo\b/,"pechuga de pollo"],[/\bpechuga de pollo filetes?\b/,"pechuga de pollo"]];
+function quitaMarcas(n){return n.replace(MARCA_RE," ").replace(/\s+/g," ").trim()}
+function marcaDe(texto){
+  const n=" "+norm(texto)+" ";MARCA_RE.lastIndex=0;const m=n.match(MARCA_RE);if(!m)return"";
+  const b=m.sort((a,c)=>c.length-a.length)[0].trim();return b.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+}
+function naturalizar(texto){
+  let n=norm(String(texto||"").replace(/[._\/]/g," ").replace(/(\d)\s*x\s*(\d)/gi,"$1x$2"));
+  n=quitaMarcas(n);
+  let w=n.split(/\s+/).filter(Boolean).filter(x=>!/^\d+([.,]\d+)?(kg|gr|g|l|ml|cl|u|ud|uds|r|rollos?|x\d+.*)?$/.test(x)&&!/^\d+x\d+/.test(x)&&!(x.length===1&&x!=="y")&&!RELLENO.has(x));
+  w=w.map(x=>ABREV[x]||x);
+  n=w.join(" ");
+  for(const [re,r] of FRASES)n=n.replace(re,r);
+  n=n.replace(/\b(\w+)( \1\b)+/g,"$1").trim();
+  if(!n)return String(texto||"").trim();
+  n=n.split(" ").map(x=>ACENTOS[x]||x).join(" ");
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+// clave para decidir si dos nombres son el mismo producto (sin marca, sin tildes, singular)
+const PARADA=new Set(["de","del","en","con","la","el","los","las","y","al","para"]);
+function clave(nombre){
+  return norm(naturalizar(nombre)).split(/\s+/).filter(x=>x&&!PARADA.has(x)).map(x=>x.length>4&&/[rlndz]es$/.test(x)?x.slice(0,-2):x.length>3&&x.endsWith("s")?x.slice(0,-1):x).join(" ");
+}
 const round=n=>Math.round(n*1000)/1000;
 const fmtN=n=>{const r=Math.round(n*100)/100;return r.toLocaleString("es-ES",{maximumFractionDigits:2})};
 const zonaL=k=>(ZONAS.find(z=>z.k===k)||{l:k}).l;
@@ -283,13 +325,13 @@ function analisis(){
   const now=Date.now(),D30=30*86400000;
   const grupos={};
   for(const p of productos){
-    const k=norm(p.nombre);if(!k)continue;
+    const k=clave(p.nombre);if(!k)continue;
     const g=grupos[k]||(grupos[k]={k,nombre:p.nombre,marca:p.marca,unidad:p.unidad,categoria:p.categoria,ubicacion:p.ubicacion,stock:0,minimo:0,consumo30:0,primer:now,ids:[]});
     if(p.unidad===g.unidad)g.stock+=Number(p.cantidad)||0;
     g.minimo=Math.max(g.minimo,Number(p.minimo)||0);g.ids.push(p.id);
   }
   for(const m of movs){
-    const k=norm(m.nombre);const g=grupos[k];if(!g)continue;
+    const k=clave(m.nombre);const g=grupos[k];if(!g)continue;
     const t=new Date(m.fecha).getTime();
     if(t<g.primer)g.primer=t;
     if(m.tipo==="consumo"&&now-t<=D30&&m.unidad===g.unidad)g.consumo30+=Number(m.cantidad)||0;
@@ -309,7 +351,7 @@ function analisis(){
     sug=Math.ceil(sug/step)*step;
     recs.push({...g,motivo,prio,sug:round(sug),diario});
   }
-  const manual=new Set(compra.map(c=>norm(c.nombre)));
+  const manual=new Set(compra.map(c=>clave(c.nombre)));
   return recs.filter(r=>!manual.has(r.k)).sort((a,b)=>b.prio-a.prio||a.nombre.localeCompare(b.nombre));
 }
 function alertas(){
@@ -436,7 +478,7 @@ function vRegistro(){
   const n=t=>m30.filter(m=>m.tipo===t).length;
   const porCat={};m30.filter(m=>m.tipo==="consumo").forEach(m=>{const c=m.categoria||"Otros";porCat[c]=(porCat[c]||0)+1});
   const catArr=Object.entries(porCat).sort((a,b)=>b[1]-a[1]).slice(0,6);const max=Math.max(1,...catArr.map(c=>c[1]));
-  const porProd={};m30.filter(m=>m.tipo==="consumo").forEach(m=>{const k=norm(m.nombre);const o=porProd[k]||(porProd[k]={n:m.nombre,u:m.unidad,c:0,v:0});o.c++;if(m.unidad===o.u)o.v+=Number(m.cantidad)||0});
+  const porProd={};m30.filter(m=>m.tipo==="consumo").forEach(m=>{const k=clave(m.nombre);const o=porProd[k]||(porProd[k]={n:m.nombre,u:m.unidad,c:0,v:0});o.c++;if(m.unidad===o.u)o.v+=Number(m.cantidad)||0});
   const top=Object.values(porProd).sort((a,b)=>b.c-a.c).slice(0,5);
   let lista=movs;if(ui.tipo!=="todo")lista=lista.filter(m=>m.tipo===ui.tipo);
   lista=lista.slice(0,150);
@@ -467,7 +509,7 @@ function vRegistro(){
 /* ---------- lista de la compra ---------- */
 const lista=()=>compra.map(c=>({...c,enCesta:c.enCesta!==undefined?!!c.enCesta:!!c.hecho}));
 const catOrd=n=>{const i=CATS.indexOf(n);return i<0?99:i};
-function conocido(nombre){const k=norm(nombre);return productos.find(p=>norm(p.nombre)===k)||movs.find(m=>norm(m.nombre)===k)||null}
+function conocido(nombre){const k=clave(nombre);return productos.find(p=>clave(p.nombre)===k)||movs.find(m=>clave(m.nombre)===k)||null}
 const GUESS=[
   [/leche|yogur|queso|nata|mantequ|huevo|kefir|batido|natillas/,"Lácteos y huevos","nevera"],
   [/pollo|ternera|cerdo|pavo|carne|jamon|lomo|chorizo|salchich|hamburg|bacon|embutid|fuet|longaniza|costilla|picada/,"Carne","nevera"],
@@ -509,7 +551,7 @@ function nuevoItem(nombre,extra){
   const g=adivina(nombre);
   return{id:uid(),nombre,marca:g.marca,cantidad:"",unidad:g.unidad,categoria:g.categoria,ubicacion:g.ubicacion,enCesta:false,hecho:false,creado:new Date().toISOString(),...(extra||{})};
 }
-function enLista(nombre){const k=norm(nombre);return lista().find(c=>norm(c.nombre)===k&&!c.enCesta)}
+function enLista(nombre){const k=clave(nombre);return lista().find(c=>clave(c.nombre)===k&&!c.enCesta)}
 async function aLista(items){
   let n=0;
   for(const it of items){
@@ -551,10 +593,10 @@ async function entrarInventario(items){
   for(const it of items){
     const cant=round(Math.max(0,Number(it.cantidad)||0));
     if(!it.nombre||cant<=0){if(it.compraId)await Store.delCompra(it.compraId);continue}
-    const k=norm(it.nombre),now=new Date().toISOString();
-    const lote=productos.find(p=>norm(p.nombre)===k&&p.unidad===it.unidad&&p.ubicacion===it.ubicacion&&(!it.caducidad||!p.caducidad||p.caducidad===it.caducidad||(Number(p.cantidad)||0)<=0));
+    const k=clave(it.nombre),now=new Date().toISOString();
+    const lote=productos.find(p=>clave(p.nombre)===k&&p.unidad===it.unidad&&p.ubicacion===it.ubicacion&&(!it.caducidad||!p.caducidad||p.caducidad===it.caducidad||(Number(p.cantidad)||0)<=0));
     let p;
-    if(lote){p={...lote,cantidad:round((Number(lote.cantidad)||0)+cant),actualizado:now};if(it.caducidad)p.caducidad=it.caducidad;if(it.marca&&!p.marca)p.marca=it.marca}
+    if(lote){p={...lote,cantidad:round((Number(lote.cantidad)||0)+cant),actualizado:now};if(it.caducidad)p.caducidad=it.caducidad;if(it.marca&&!p.marca&&(Number(lote.cantidad)||0)<=0)p.marca=it.marca;else if(it.marca&&p.marca&&norm(it.marca)!==norm(p.marca))p.marca=""}
     else{const g=adivina(it.nombre);p={id:uid(),nombre:it.nombre,marca:it.marca||g.marca||"",cantidad:cant,unidad:it.unidad||g.unidad,categoria:it.categoria||g.categoria,ubicacion:it.ubicacion||g.ubicacion,caducidad:it.caducidad||"",tipoFecha:g.tipoFecha,minimo:g.minimo||0,creado:now,actualizado:now}}
     await Store.putProducto(p);
     const mv={pid:p.id,nombre:p.nombre,marca:p.marca||"",categoria:p.categoria,ubicacion:p.ubicacion,tipo:"compra",cantidad:cant,unidad:p.unidad};
@@ -615,7 +657,7 @@ function leerTiquet(texto){
     const peso=l.match(TK_PESO);const pm=l.match(TK_PRECIO);
     if(peso&&pm&&!/[a-zñ]{4}/i.test(l.replace(/eur|kg|x/ig,""))){
       const kg=tkNum(peso[1]);
-      if(pendNombre){items.push({raw:pendNombre,nombre:tkLimpiaNombre(pendNombre),cantidad:kg,unidad:"kg",precio:tkNum(pm[1])});pendNombre=null}
+      if(pendNombre){items.push({raw:pendNombre,nombre:naturalizar(tkLimpiaNombre(pendNombre)),marca:marcaDe(pendNombre),cantidad:kg,unidad:"kg",precio:tkNum(pm[1])});pendNombre=null}
       else{const prev=items[items.length-1];if(prev&&prev.unidad!=="kg"){prev.cantidad=kg;prev.unidad="kg"}}
       continue;
     }
@@ -629,7 +671,7 @@ function leerTiquet(texto){
     if(pendQty){cant=pendQty;pendQty=null}
     const nombre=tkLimpiaNombre(resto);pendNombre=null;
     if(!nombre||precio>500)continue;
-    items.push({raw:resto,nombre,cantidad:cant,unidad:"uds",precio});
+    items.push({raw:resto,nombre:naturalizar(nombre),marca:marcaDe(resto),cantidad:cant,unidad:"uds",precio});
   }
   const suma=Math.round(items.reduce((s,i)=>s+i.precio,0)*100)/100;
   return{items,total,suma,tienda};
@@ -647,7 +689,8 @@ function parecido(a,b){
 function emparejar(it){
   const al=alias()[norm(it.raw||it.nombre)];if(al)return al;
   const nombres=[...new Set([...productos.map(p=>p.nombre),...compra.map(c=>c.nombre)])];
-  let best=null,bs=0;for(const n of nombres){const s=parecido(it.nombre,n);if(s>bs){bs=s;best=n}}
+  const k=clave(it.nombre);const igual=nombres.find(n=>clave(n)===k);if(igual)return igual;
+  let best=null,bs=0;for(const n of nombres){const s=parecido(it.nombre,naturalizar(n));if(s>bs){bs=s;best=n}}
   return bs>=0.6?best:null;
 }
 let tkWorker=null,tkProg=null;
@@ -694,11 +737,11 @@ function revisarTiquet(res){
   const filas=res.items.map((it,i)=>{
     const m=emparejar(it);const nombre=m||it.nombre;const g=adivina(nombre);
     const uni=it.unidad==="kg"?"kg":(m?g.unidad:"uds");
-    const enL=enLista(nombre),enI=productos.some(p=>norm(p.nombre)===norm(nombre));
+    const enL=enLista(nombre),enI=productos.some(p=>clave(p.nombre)===clave(nombre));
     const tag=enL?`<span class="chip ok">En tu lista</span>`:enI?`<span class="chip info">En inventario</span>`:`<span class="chip">Nuevo</span>`;
     return `<div class="item" data-i="${i}"><div class="item-top"><label class="checkline"><input type="checkbox" name="inc" checked aria-label="Incluir"></label>
       <input class="input" name="nom" value="${esc(nombre)}" aria-label="Producto"></div>
-      <div class="item-meta">Tiquet: ${esc(it.raw)} · ${fmtE(it.precio)} € ${tag}</div>
+      <div class="item-meta">Tiquet: ${esc(it.raw)} · ${fmtE(it.precio)} € ${it.marca?`· ${esc(it.marca)} `:""}${tag}</div>
       <div class="igrid three"><label>Cantidad<input class="input" name="cant" type="number" inputmode="decimal" step="any" min="0" value="${it.cantidad}"></label>
       <label>Unidad<select class="select input" name="uni">${optU(uni)}</select></label>
       <label>Dónde<select class="select input" name="zona">${optZ(g.ubicacion)}</select></label></div></div>`}).join("");
@@ -758,8 +801,8 @@ function openSheet(p,prefill){
 function closeSheet(){$("#sheetRoot").innerHTML="";sheetState=null}
 
 function autofill(){
-  const v=norm($("#fNombre").value);if(!v||!sheetState||!sheetState.isNew)return;
-  const src=productos.find(p=>norm(p.nombre)===v)||movs.find(m=>norm(m.nombre)===v);
+  const v=clave($("#fNombre").value);if(!v||!sheetState||!sheetState.isNew)return;
+  const src=productos.find(p=>clave(p.nombre)===v)||movs.find(m=>clave(m.nombre)===v);
   if(!src)return;
   if(!$("#fMarca").value&&src.marca)$("#fMarca").value=src.marca;
   if(src.unidad)$("#fUnidad").value=src.unidad;
@@ -902,9 +945,9 @@ document.addEventListener("submit",async e=>{
     const el=$("#manNombre"),ec=$("#manCant");
     if(enLista(n)){toast(`${n} ya está en la lista`);el.value="";ec.value="";el.focus();return}
     const g=adivina(n);const q=leeCant(ec.value,g.unidad);
-    const known=conocido(n);const nombre=known?known.nombre:n.charAt(0).toUpperCase()+n.slice(1);
+    const known=conocido(n);const nombre=known?known.nombre:naturalizar(n);const mc=marcaDe(n);
     el.value="";ec.value="";el.focus();
-    await safe(()=>Store.putCompra(nuevoItem(nombre,{cantidad:q.cantidad,unidad:q.unidad})));
+    await safe(()=>Store.putCompra(nuevoItem(nombre,{cantidad:q.cantidad,unidad:q.unidad,...(mc?{marca:mc}:{})})));
     return;
   }
   if(e.target.id==="fTerminar"){
@@ -922,8 +965,8 @@ document.addEventListener("submit",async e=>{
       if(!d.querySelector("[name=inc]").checked)return;
       const src=tkData.items[+d.dataset.i];const nombre=d.querySelector("[name=nom]").value.trim();if(!nombre)return;
       if(norm(nombre)!==norm(src.nombre))guardaAlias(src.raw||src.nombre,nombre);
-      const l=enLista(nombre)||lista().find(c=>norm(c.nombre)===norm(nombre));
-      its.push({nombre,marca:l?l.marca||"":"",categoria:l?l.categoria:undefined,compraId:l?l.id:undefined,cantidad:Number(String(d.querySelector("[name=cant]").value).replace(",","."))||0,unidad:d.querySelector("[name=uni]").value,ubicacion:d.querySelector("[name=zona]").value,precio:src.precio,tienda:tkData.tienda||""});
+      const l=enLista(nombre)||lista().find(c=>clave(c.nombre)===clave(nombre));
+      its.push({nombre,marca:(l&&l.marca)||src.marca||"",categoria:l?l.categoria:undefined,compraId:l?l.id:undefined,cantidad:Number(String(d.querySelector("[name=cant]").value).replace(",","."))||0,unidad:d.querySelector("[name=uni]").value,ubicacion:d.querySelector("[name=zona]").value,precio:src.precio,tienda:tkData.tienda||""});
     });
     closeSheet();tkData=null;
     await safe(async()=>{const n=await entrarInventario(its);toast(n===1?"1 producto del tiquet guardado":`${n} productos del tiquet guardados`)});
