@@ -12,38 +12,715 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Mi Jubilación</title>
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="../comun/hogar.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f0fdfa,#071614);--ink:light-dark(#134e4a,#ccfbf1);--soft:light-dark(#4b6b67,#94b8b3);--teal:#0f766e}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));text-align:center}
-main{max-width:420px}
-svg{width:min(260px,70vw);height:auto;border-radius:32px;box-shadow:0 12px 32px rgb(15 118 110/.25)}
-h1{font:700 clamp(32px,8vw,44px)/1.1 "Zilla Slab",Georgia,serif;margin:28px 0 8px;color:var(--teal)}
-@media (prefers-color-scheme:dark){h1{color:#5eead4}}
-.tag{display:inline-block;background:#fbbf24;color:#422006;font-weight:600;border-radius:99px;padding:4px 14px;font-size:15px}
-p{color:var(--soft);margin:14px 0 0}
-a{color:inherit;font-weight:600}
+/* VOICE: calculadora tranquila y clara: cifras grandes, explicadas en una línea
+   IDEA: la pensión como una cifra grande arriba y debajo "cómo sale", paso a paso
+   COLOUR+TYPE: verde azulado, blanco, amarillo sol de acento; Zilla Slab + Source Sans 3
+   LAYOUT: columna de 560px, barra superior, pestañas abajo, hojas que suben desde abajo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081513);--ink:light-dark(#10302d,#e2f2ef);--soft:light-dark(#566e6a,#9db7b2);--line:light-dark(#dbe7e5,#21403b);--card:light-dark(#f1f8f7,#0f211e);--bar:light-dark(#ffffff,#0b1a18);--teal:light-dark(#0f766e,#0b5c55);--act:light-dark(#0f766e,#5eead4);--sun:#fbbf24;--sunInk:#3a2600;--bad:light-dark(#b42318,#ff8a80);--ok:light-dark(#0f766e,#5eead4);--warn:light-dark(#9a5b00,#fbbf24)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:700}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-ghost{background:transparent;border:1.5px solid currentColor}
+.btn-bad{background:transparent;color:var(--bad);border:1.5px solid currentColor}
+.top{position:sticky;top:0;z-index:30;background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
+.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{font-size:24px}
+.esp{min-height:36px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.3);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:14px 16px calc(150px + env(safe-area-inset-bottom))}
+.sub{color:var(--soft);margin:0 0 12px;font-size:15px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* resultado */
+.esc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.esc b{display:block;font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.esc span{color:var(--soft);font-size:14px}
+.esc button{min-height:38px;font-size:14px;padding:0 12px;background:var(--card);color:var(--ink);flex:none}
+.hero{background:var(--teal);color:#fff;border-radius:20px;padding:16px 16px 14px;display:grid;gap:6px}
+.hero .cap{color:#c7ece6;font-size:14px}
+.big{font:700 clamp(46px,13vw,64px)/1 "Zilla Slab",Georgia,serif;letter-spacing:-.01em}
+.big small{font:600 17px "Source Sans 3",sans-serif;color:#c7ece6;margin-left:6px}
+.hero .line{font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:3px 10px;font-size:13.5px;font-weight:600}
+.avisos{display:grid;gap:8px;margin-top:10px}
+.aviso{border-left:4px solid var(--warn);background:var(--card);border-radius:10px;padding:9px 12px;font-size:15px}
+.aviso.bad{border-color:var(--bad)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px}
+.card h2{font-size:22px;margin-bottom:8px}
+.ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;border-top:1px solid var(--line)}
+.ln:first-of-type{border-top:0}
+.ln>span{flex:1 1 0}.ln>b{flex:none;font-variant-numeric:tabular-nums}
+.ln small{display:block;color:var(--soft);font-size:13.5px;font-weight:400}
+.ln.tot{border-top:2px solid var(--ink);margin-top:2px;padding-top:8px}
+.ln.tot b{font:700 22px "Zilla Slab",serif}
+/* formulario */
+.sec{margin-top:18px}
+.sec>h2{font-size:22px;margin-bottom:2px}
+.sec>.sub{margin-bottom:6px}
+.f{display:grid;gap:4px;margin:12px 0}
+.f>label,.f .lab{font-size:14px;font-weight:600;color:var(--soft)}
+.fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fh output{font:700 19px "Zilla Slab",serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;align-items:center}
+.stp{width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--card);font-size:20px;line-height:1}
+input[type=range]{width:100%;accent-color:var(--teal);min-height:32px;margin:0}
+.in2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=text],input[type=number],select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);min-height:44px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:40px;padding:0 6px;font-size:14.5px;background:transparent;color:var(--soft);border-radius:10px}
+.seg button[aria-checked=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;margin:12px 0}
+.sw input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.sw input:checked{background:var(--teal)}.sw input:checked::after{left:23px}
+.note{font-size:13.5px;color:var(--soft);margin:6px 0 0}
+.info{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips button{min-height:36px;border-radius:99px;font-size:14px;padding:0 12px;background:var(--card);color:var(--ink);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--teal);color:#fff}
+/* tabla por edades */
+.edades{display:grid;gap:4px;margin-top:6px}
+.ed{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px;padding:4px 6px;border-radius:8px;background:none;color:inherit;min-height:40px;text-align:left;font-weight:400}
+.ed.sel{background:color-mix(in srgb,var(--teal) 14%,transparent);font-weight:700}
+.ed small{display:block;color:var(--soft);font-size:12.5px;font-weight:400}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--act);border-radius:6px}
+.ed.anti .bar i{background:var(--warn)}
+/* escenarios */
+.grp{margin-top:16px}
+.grp h3{font-size:19px;margin-bottom:6px}
+.ec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:12px;margin-top:8px;border:2px solid transparent;width:100%;text-align:left;font-weight:400;color:inherit;min-height:0}
+.ec.on{border-color:var(--act)}
+.ec b{font-size:16.5px}
+.ec .r{text-align:right}
+.ec .r b{font:700 22px "Zilla Slab",serif;display:block}
+.ec small{color:var(--soft);font-size:13.5px;display:block}
+.star{color:var(--warn);font-weight:700}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:24px 18px;text-align:center;color:var(--soft);margin-top:12px}
+.tl{display:grid;gap:8px;margin-top:10px}
+.box{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;display:grid;gap:10px}
+.box h2{font-size:22px}
+.box p{margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts button{flex:1 1 auto}
+.rules{font-size:14.5px;padding-left:1.1em;margin:0;display:grid;gap:5px}
+/* fab, pestañas, hojas */
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;padding:0;border-radius:20px;background:var(--sun);color:var(--sunInk);box-shadow:0 8px 20px rgba(5,40,35,.3);z-index:20;display:grid;place-items:center}
+.fab svg{width:28px;height:28px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bar);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs .in{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
+.tab{background:none;padding:6px 4px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--soft);border-radius:12px}
+.tab svg{width:24px;height:24px}
+.tab[aria-current=page]{color:var(--act)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.3);overflow-y:auto}
+dialog[open]{animation:sube .25s ease-out}
+@keyframes sube{from{transform:translateY(40px);opacity:.4}}
+dialog::backdrop{background:rgba(5,20,18,.55)}
+.grip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
+.sbody{padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shead h2{font-size:24px}
+.x{background:var(--card);color:var(--ink);width:40px;min-height:40px;padding:0;border-radius:99px;font-size:22px;line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<header class="top"><div class="in">
+  <h1 id="titulo">Calcular</h1>
+  <button id="espBtn" class="esp" aria-label="Espacio en uso. Cambiar o compartir">Personal ▾</button>
+</div></header>
+
 <main>
-  <svg viewBox="0 0 512 512" role="img" aria-label="Tumbona en la playa al sol">
-    <rect width="512" height="512" fill="#0f766e"/>
-    <circle cx="340" cy="170" r="66" fill="#fbbf24"/>
-    <path d="M0 330 Q128 300 256 330 T512 330 V512 H0Z" fill="#5eead4" opacity=".55"/>
-    <path d="M0 380 Q128 350 256 380 T512 380 V512 H0Z" fill="#fde68a"/>
-    <path d="M150 380 L215 250 M215 250 L330 330" stroke="#134e4a" stroke-width="16" stroke-linecap="round" fill="none"/>
-    <path d="M205 262 L320 340 L300 352 L190 278Z" fill="#fb7185"/>
-    <path d="M300 352 L330 395" stroke="#134e4a" stroke-width="14" stroke-linecap="round"/>
-    <path d="M118 400 L118 200" stroke="#134e4a" stroke-width="10" stroke-linecap="round"/>
-    <path d="M118 200 Q60 205 40 240 Q90 215 118 200 Q176 205 196 240 Q146 215 118 200Z" fill="#f97316"/>
-  </svg>
-  <h1>Mi Jubilación</h1>
-  <span class="tag">En construcción</span>
-  <p>Un simulador para calcular cuánto ahorrar y cuánto tendrás cuando te jubiles.</p>
-  <p><a href="../">← Volver a KoDApps</a></p>
+<!-- ============ CALCULAR ============ -->
+<section class="view" id="v-calc">
+  <div class="esc">
+    <div><b id="escNom">Escenario</b><span id="escPer"></span></div>
+    <button id="irEsc">Cambiar</button>
+  </div>
+  <div class="hero" id="hero"></div>
+  <div class="avisos" id="avisos"></div>
+  <div class="card"><h2>Cómo sale</h2><div id="desglose"></div></div>
+
+  <div class="sec">
+    <h2>Cuándo te jubilas</h2>
+    <div class="chips" id="jubChips">
+      <button data-jm="min">Lo antes posible</button>
+      <button data-jm="ord">Edad ordinaria</button>
+      <button data-jm="70">A los 70</button>
+    </div>
+    <div class="f">
+      <div class="fh"><span class="lab">Edad de jubilación</span><output id="o-jub"></output></div>
+      <div class="sl"><button class="stp" data-stp="jub" data-d="-1" aria-label="Un mes menos">−</button><input type="range" id="jub" min="720" max="864" step="1" aria-label="Edad de jubilación"><button class="stp" data-stp="jub" data-d="1" aria-label="Un mes más">+</button></div>
+    </div>
+    <div class="info" id="jubInfo"></div>
+    <div class="card" style="margin-top:12px">
+      <h2>Según la edad</h2>
+      <p class="sub" style="margin:0">Pensión al mes (14 pagas, euros de hoy). Toca una fila para elegirla.</p>
+      <div class="edades" id="edades"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Tus datos</h2>
+    <p class="sub">Los años cotizados salen en tu informe de vida laboral (app o web de la Seguridad Social).</p>
+    <div class="in2">
+      <div class="f"><label for="nombre">Nombre del escenario</label><input type="text" id="nombre" data-k="nombre" maxlength="40"></div>
+      <div class="f"><label for="persona">Persona</label><input type="text" id="persona" data-k="persona" maxlength="30" placeholder="Tu nombre"></div>
+    </div>
+    <div class="f"><span class="lab">Fecha de nacimiento</span>
+      <div class="in2"><select id="nacM" data-k="nacM" data-t="n" aria-label="Mes de nacimiento"></select><select id="nacA" data-k="nacA" data-t="n" aria-label="Año de nacimiento"></select></div></div>
+    <div class="f"><span class="lab">Cotizado hasta hoy</span>
+      <div class="in2"><label class="lab" style="display:grid;gap:3px;font-weight:400">Años<input type="number" id="cotA" data-k="cotA" data-t="n" min="0" max="50" inputmode="numeric"></label><label class="lab" style="display:grid;gap:3px;font-weight:400">Meses<input type="number" id="cotM" data-k="cotM" data-t="n" min="0" max="11" inputmode="numeric"></label></div></div>
+    <div class="f"><span class="lab">Sexo (solo cambia cómo se rellenan los meses sin cotizar)</span>
+      <div class="seg" role="radiogroup" data-k="sexo"><button data-v="h">Hombre</button><button data-v="m">Mujer</button></div></div>
+  </div>
+
+  <div class="sec">
+    <h2>Lo que cotizas ahora</h2>
+    <div class="f"><div class="seg" role="radiogroup" data-k="reg"><button data-v="ag">Asalariado</button><button data-v="au">Autónomo</button><button data-v="no">No cotizo</button></div></div>
+    <div id="bloqAg">
+      <div class="f">
+        <div class="fh"><label for="bruto">Sueldo bruto al año</label><output id="o-bruto"></output></div>
+        <div class="sl"><button class="stp" data-stp="bruto" data-d="-1" aria-label="Menos">−</button><input type="range" id="bruto" data-k="bruto" data-t="n" min="0" max="120000" step="500"><button class="stp" data-stp="bruto" data-d="1" aria-label="Más">+</button></div>
+      </div>
+      <label class="sw">Sé mi base de cotización (sale en la nómina)<input type="checkbox" id="usarBase" data-k="usarBase"></label>
+      <div class="f" id="fBase"><label for="base">Base de cotización al mes (€)</label><input type="number" id="base" data-k="base" data-t="n" min="0" step="10" inputmode="decimal"></div>
+    </div>
+    <div id="bloqAu">
+      <div class="f">
+        <div class="fh"><label for="rend">Rendimiento neto al año (ingresos − gastos)</label><output id="o-rend"></output></div>
+        <div class="sl"><button class="stp" data-stp="rend" data-d="-1" aria-label="Menos">−</button><input type="range" id="rend" data-k="rend" data-t="n" min="0" max="120000" step="500"><button class="stp" data-stp="rend" data-d="1" aria-label="Más">+</button></div>
+      </div>
+      <div class="f">
+        <div class="fh"><label for="pos">Base que eliges dentro de tu tramo</label><output id="o-pos"></output></div>
+        <input type="range" id="pos" data-k="pos" data-t="n" min="0" max="1" step="0.05">
+      </div>
+    </div>
+    <div class="info" id="cuotaInfo"></div>
+    <div class="f" id="fCrec">
+      <div class="fh"><label for="crec">Subida del sueldo cada año, por encima de la inflación</label><output id="o-crec"></output></div>
+      <div class="sl"><button class="stp" data-stp="crec" data-d="-1" aria-label="Menos">−</button><input type="range" id="crec" data-k="crec" data-t="n" min="-1" max="3" step="0.25"><button class="stp" data-stp="crec" data-d="1" aria-label="Más">+</button></div>
+    </div>
+    <label class="sw">En años anteriores cotizaba por otra base<input type="checkbox" id="pasOtra" data-k="pasOtra"></label>
+    <div class="f" id="fPas"><label for="basePas">Base media de los años ya cotizados (€/mes de hoy)</label><input type="number" id="basePas" data-k="basePas" data-t="n" min="0" step="10" inputmode="decimal"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Si dejas de trabajar antes</h2>
+    <div class="f"><div class="seg" role="radiogroup" data-k="dejaModo"><button data-v="jub">Trabajo hasta jubilarme</button><button data-v="edad">Lo dejo antes</button></div></div>
+    <div class="f" id="fDeja">
+      <div class="fh"><label for="dejaEdad">Dejo de trabajar a los</label><output id="o-dejaEdad"></output></div>
+      <div class="sl"><button class="stp" data-stp="dejaEdad" data-d="-1" aria-label="Menos">−</button><input type="range" id="dejaEdad" data-k="dejaEdad" data-t="n" min="30" max="70" step="1"><button class="stp" data-stp="dejaEdad" data-d="1" aria-label="Más">+</button></div>
+    </div>
+    <label class="sw" id="fConv">Firmo el convenio especial (sigo cotizando por mi cuenta)<input type="checkbox" id="conv" data-k="conv"></label>
+    <div class="info" id="convInfo"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Supuestos</h2>
+    <div class="f">
+      <div class="fh"><label for="inf">Inflación al año</label><output id="o-inf"></output></div>
+      <div class="sl"><button class="stp" data-stp="inf" data-d="-1" aria-label="Menos">−</button><input type="range" id="inf" data-k="inf" data-t="n" min="0" max="5" step="0.1"><button class="stp" data-stp="inf" data-d="1" aria-label="Más">+</button></div>
+    </div>
+    <div class="f"><span class="lab">Para la pensión mínima</span>
+      <div class="seg" role="radiogroup" data-k="fam"><button data-v="sin">Sin cónyuge</button><button data-v="cargo">Cónyuge a cargo</button><button data-v="nocargo">Cónyuge no a cargo</button></div>
+      <p class="note">«A cargo» quiere decir que tu cónyuge vive contigo y casi no tiene ingresos propios.</p></div>
+    <div class="acts" style="margin-top:14px"><button class="btn-ghost" id="dupBtn">Duplicar este escenario</button></div>
+  </div>
+</section>
+
+<!-- ============ ESCENARIOS ============ -->
+<section class="view hide" id="v-esc">
+  <p class="sub">Cada cambio se guarda solo. Duplica un escenario para comparar variantes. La estrella marca el escenario de cada persona que cuenta en «Juntos».</p>
+  <div id="lista"></div>
+</section>
+
+<!-- ============ JUNTOS ============ -->
+<section class="view hide" id="v-jun">
+  <p class="sub" id="junSub"></p>
+  <div id="junto"></div>
+</section>
+
+<!-- ============ MÁS ============ -->
+<section class="view hide" id="v-mas">
+  <div class="box">
+    <h2>Espacios y hogares</h2>
+    <p id="hMsg">Estás en tu espacio personal, guardado solo en este teléfono. Crea un hogar o únete a uno para guardar escenarios compartidos (por ejemplo, el tuyo y el de tu pareja) sin perder los tuyos.</p>
+    <div class="acts"><button class="btn-teal" id="hogar">Cambiar de espacio o compartir</button></div>
+  </div>
+  <div class="box">
+    <h2>Copia de seguridad</h2>
+    <p id="bMsg">Guarda una copia de tus escenarios en Archivos o en iCloud; también sirve para pasarlos a otro móvil.</p>
+    <div class="acts"><button class="btn-teal" id="exp">Exportar copia</button><button class="btn-ghost" id="imp">Importar copia</button></div>
+    <input type="file" id="impFile" accept=".json,application/json" class="hide">
+  </div>
+  <div class="box">
+    <h2>Cómo se calcula</h2>
+    <ul class="rules">
+      <li><b>Base reguladora:</b> la media de tus bases de cotización. Se calcula de dos formas y se queda la mejor: los últimos 25 años divididos entre 350, o el método nuevo (en 2026, 304 meses quitando los 2 peores; cada año suma 4 meses hasta 2037, cuando quedan 29 años quitando los 24 peores meses).</li>
+      <li><b>Porcentaje por años cotizados:</b> 50 % con 15 años; desde 2027 sube un 0,19 % por mes (0,18 % los últimos 16) hasta el 100 % con 37 años. En 2026, 100 % con 36 años y 6 meses.</li>
+      <li><b>Edad ordinaria:</b> 67 años, o 65 si a los 65 llevas 38 años y 6 meses cotizados (2026: 66 años y 10 meses, o 65 con 38 años y 3 meses).</li>
+      <li><b>Anticipada voluntaria:</b> hasta 2 años antes, con 35 años cotizados. Recorte por cada mes de adelanto: del 2,81 % al 21 % según años cotizados.</li>
+      <li><b>Demorada:</b> un 4 % más por cada año completo después de la edad ordinaria.</li>
+      <li><b>Meses sin cotizar</b> dentro del periodo: si eres asalariado, los 48 primeros cuentan con la base mínima y el resto con la mitad (mujeres: 60 meses al 100 % y 24 al 80 %). Si eres autónomo cuentan como cero, salvo 6 meses tras dejar la actividad.</li>
+      <li><b>Requisitos:</b> 15 años cotizados, 2 de ellos en los últimos 15 años.</li>
+      <li><b>Cifras de 2026:</b> base mínima 1.424,40 €, base máxima 5.101,20 €, pensión máxima 3.359,60 € al mes (14 pagas). Pensión mínima con 65 años: 936,20 € sin cónyuge, 1.256,60 € con cónyuge a cargo, 888,70 € con cónyuge no a cargo; el complemento para llegar a ella es como mucho 628,80 € y solo si tus otros ingresos no pasan de 9.442 € al año (11.013 € con cónyuge a cargo).</li>
+      <li><b>Euros de hoy:</b> todo se calcula descontando la inflación. La base máxima sube un 1,2 % al año por encima de la inflación y la pensión máxima un 0,115 % hasta 2050. Los 24 últimos meses no se actualizan con la inflación, como en el cálculo real.</li>
+      <li><b>Cuotas:</b> asalariado, tú pagas un 6,5 % de la base (contrato indefinido) y la empresa alrededor del 32 %. Autónomo, 31,5 % de la base que elijas dentro del tramo de tu rendimiento (tabla de 2026, con un 7 % de gastos genéricos).</li>
+    </ul>
+    <p class="note">Es una estimación con las reglas de 2026 y supone que no cambian. No incluye la jubilación anticipada involuntaria ni otras modalidades (parcial, activa, profesiones con coeficientes), ni el IRPF. Supone que los años que ya llevas cotizados son seguidos y llegan hasta hoy. Para tu cifra oficial, usa el simulador de la Seguridad Social (Tu Seguridad Social).</p>
+  </div>
+</section>
 </main>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+
+<button class="fab" id="fab" aria-label="Nuevo escenario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav class="tabs" aria-label="Secciones"><div class="in">
+  <button class="tab" data-v="calc" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>Calcular</button>
+  <button class="tab" data-v="esc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Escenarios</button>
+  <button class="tab" data-v="jun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Juntos</button>
+  <button class="tab" data-v="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Más</button>
+</div></nav>
+
+<dialog id="dEsc" aria-label="Escenario">
+  <div class="grip"></div>
+  <div class="sbody">
+    <div class="shead"><h2 id="deTit">Escenario</h2><button class="x" id="deClose" aria-label="Cerrar">×</button></div>
+    <div id="deBody"></div>
+    <div class="acts">
+      <button class="btn-teal" id="deAbrir">Abrir</button>
+      <button class="btn-ghost" id="deStar">Usar en «Juntos»</button>
+      <button class="btn-ghost" id="deDup">Duplicar</button>
+      <button class="btn-bad" id="deDel">Borrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+/* ================= normativa (2026) ================= */
+const HOY = 2026 * 12 + 11;                 // diciembre de 2026, en meses absolutos (año*12 + mes-1)
+const N = {
+  baseMin: 1424.40, baseMax: 5101.20, penMax: 3359.60,
+  baseMaxSube: 0.012, penMaxSube: 0.00115,   // por encima de la inflación, hasta 2050
+  minimas: { sin: [875.90, 936.20], cargo: [1256.60, 1256.60], nocargo: [827.90, 888.70] }, // [menos de 65, 65 o más], 14 pagas
+  pnc: 628.80, limIng: { sin: 9442, cargo: 11013, nocargo: 9442 },
+  tTrab: 0.065, tEmp: 0.32, tAut: 0.315, tConv: 0.283, baseMinAut: 960.78
+};
+// Autónomos 2026: [rendimiento mensual desde, base mínima, base máxima] (tabla reducida 1-3 + general 1-12)
+const TR = [[0,653.59,718.94],[670,718.95,900],[900,849.67,1166.70],[1166.70,950.98,1300],[1300,960.78,1500],[1500,960.78,1700],[1700,1143.79,1850],[1850,1209.15,2030],[2030,1274.51,2330],[2330,1356.21,2760],[2760,1437.91,3190],[3190,1519.61,3620],[3620,1601.31,4050],[4050,1732.03,5101.20],[6000,1928.10,5101.20]];
+const TR_NOM = ["reducida 1","reducida 2","reducida 3","1","2","3","4","5","6","7","8","9","10","11","12"];
+// Recorte por anticipada voluntaria (% por meses de adelanto 1..24), columnas por años cotizados: <38a6m, <41a6m, <44a6m, ≥44a6m
+const COEF = [null,
+ [3.26,3.11,2.96,2.81],[3.39,3.23,3.08,2.92],[3.52,3.36,3.20,3.04],[3.67,3.50,3.33,3.17],[3.83,3.65,3.48,3.30],[4.00,3.82,3.64,3.45],
+ [4.19,4.00,3.81,3.62],[4.40,4.20,4.00,3.80],[4.63,4.42,4.21,4.00],[4.89,4.67,4.44,4.22],[5.18,4.94,4.71,4.47],[5.50,5.25,5.00,4.75],
+ [5.87,5.60,5.33,5.07],[6.29,6.00,5.71,5.43],[6.77,6.46,6.15,5.85],[7.33,7.00,6.67,6.33],[8.00,7.64,7.27,6.91],[8.80,8.40,8.00,7.50],
+ [9.78,9.33,8.89,8.40],[11.00,10.50,10.00,9.20],[12.57,12.00,11.43,10.00],[14.65,14.00,13.33,11.00],[17.60,16.50,15.00,12.00],[21.00,19.00,17.00,13.00]];
+
+/* ================= utilidades ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = (v, d = 0) => { const [i, f] = Math.abs(v).toFixed(d).split("."); return (v < 0 ? "−" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (f ? "," + f : "") + " €"; };
+const pc = (v, d = 1) => (+v).toLocaleString("es-ES", { maximumFractionDigits: d }) + " %";
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const edadTxt = m => { const a = Math.floor(m / 12), r = m % 12; return a + " años" + (r ? ` y ${r} ${r === 1 ? "mes" : "meses"}` : ""); };
+const fechaTxt = t => MESES[t % 12] + " de " + Math.floor(t / 12);
+const anosTxt = m => { const a = Math.floor(m / 12), r = m % 12; return a + " años" + (r ? ` y ${r} m` : ""); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const DEF = { nombre: "Mi escenario", persona: "", nacA: 1990, nacM: 1, sexo: "h", cotA: 10, cotM: 0, reg: "ag", bruto: 30000, usarBase: false, base: 2500,
+  rend: 24000, pos: 0, crec: 0.5, pasOtra: false, basePas: 1800, dejaModo: "jub", dejaEdad: 60, conv: false, jubModo: "ord", jubEdad: 804, inf: 2, fam: "sin", estrella: false };
+const norm = e => { const o = { ...DEF, ...e }; for (const k of Object.keys(DEF)) if (typeof DEF[k] === "number") o[k] = Number.isFinite(+o[k]) ? +o[k] : DEF[k]; return o; };
+
+/* ================= cálculo ================= */
+function baseHoy(e) {
+  if (e.reg === "ag") return clamp(e.usarBase ? e.base : e.bruto / 12, N.baseMin, N.baseMax);
+  if (e.reg === "au") { const t = tramoAu(e.rend); return TR[t][1] + e.pos * (TR[t][2] - TR[t][1]); }
+  return 0;
+}
+function tramoAu(rend) { const m = rend / 12 * 0.93; let t = 0; TR.forEach((x, i) => { if (m > x[0]) t = i; }); return t; }
+const maxReal = (t, v0, sube) => v0 * (1 + sube) ** (clamp(Math.floor(t / 12), 2026, 2050) - 2026);
+
+function calc(e, o = {}) {
+  const B = e.nacA * 12 + e.nacM - 1;
+  const c0 = clamp(Math.round(e.cotA) * 12 + Math.round(e.cotM), 0, Math.max(0, HOY - B - 192));
+  const trab = e.reg !== "no";
+  const b0 = baseHoy(e) + (o.dBase || 0);
+  const W0 = e.dejaModo === "edad" ? B + e.dejaEdad * 12 : Infinity;
+  const finTrab = R => trab ? Math.max(HOY, Math.min(W0, R)) : HOY;
+  const segs = R => { const W = finTrab(R), s = []; if (c0) s.push([HOY - c0, HOY, "p"]); if (W > HOY) s.push([HOY, W, "w"]); if (e.conv && W < R) s.push([W, R, "c"]); return s; };
+  const cot = (s, a, b) => s.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, b) - Math.max(x, a)), 0);
+  const ordDe = s => { const t65 = B + 780, c65 = cot(s, -1e9, t65); return Math.floor(t65 / 12) >= 2027 ? (c65 >= 462 ? 780 : 804) : (c65 >= 459 ? 780 : 802); };
+  const avisos = [];
+  // edad ordinaria (depende de lo cotizado a los 65, que depende de cuándo dejas de trabajar)
+  let ord = 804;
+  for (let i = 0; i < 4; i++) { const n = ordDe(segs(B + ord)); if (n === ord) break; ord = n; }
+  const puedeAnt = m => cot(segs(B + m), -1e9, B + m) >= 420;
+  let minAnt = null;
+  for (let m = ord - 24; m < ord; m++) if (puedeAnt(m)) { minAnt = m; break; }
+  const ahora = HOY - B;
+  if (minAnt != null && minAnt < ahora) minAnt = ahora < ord ? ahora : null;
+  let modo = o.jubM != null ? "edad" : e.jubModo, m = o.jubM != null ? o.jubM : modo === "ord" ? ord : modo === "min" ? (minAnt ?? ord) : e.jubEdad;
+  if (m < ord) {
+    if (minAnt == null) { if (!o.jubM) avisos.push(["bad", `No puedes adelantar la jubilación: hacen falta 35 años cotizados. Se calcula a la edad ordinaria, ${edadTxt(ord)}.`]); m = ord; }
+    else if (m < minAnt) { if (!o.jubM) avisos.push(["bad", `Lo antes que puedes jubilarte es a los ${edadTxt(minAnt)}${minAnt === ord - 24 ? " (2 años antes de la edad ordinaria)" : " (antes no llegas a 35 años cotizados)"}. Se calcula a esa edad.`]); m = minAnt; }
+  }
+  if (m < ahora) { if (!o.jubM) avisos.push(["", `Ya tienes ${edadTxt(ahora)}: se calcula jubilándote ahora, en ${fechaTxt(HOY)}.`]); m = ahora; }
+  const R = B + m, s = segs(R), Y = Math.floor(R / 12), cm = cot(s, -1e9, R), W = finTrab(R);
+  const r = { B, ord, minAnt, m, R, Y, cm, W, avisos, c0, b0, trab, ahora, tipo: m < ord ? "anticipada" : m > ord ? "demorada" : "ordinaria" };
+  r.factor = (1 + e.inf / 100) ** ((R - HOY) / 12);
+  r.max14 = maxReal(R, N.penMax, N.penMaxSube);
+  // requisitos
+  if (cm < 180) { r.sinPen = `Al jubilarte tendrías ${anosTxt(cm)} cotizados y hacen falta 15 años.`; }
+  else if (cot(s, R - 180, R) < 24) { r.sinPen = "Hacen falta 2 años cotizados dentro de los 15 años antes de jubilarte, y no los tendrías. Firmar el convenio especial al dejar de trabajar lo soluciona."; }
+  // bases mes a mes (euros de hoy), de más reciente (i=1) a más antiguo
+  const crec = e.crec / 100, inf = e.inf / 100;
+  const bW = t => clamp(b0 * (1 + crec) ** ((t - HOY) / 12), e.reg === "au" ? TR[0][1] : N.baseMin, maxReal(t, N.baseMax, N.baseMaxSube));
+  const bConv = W > HOY ? bW(W - 1) : (e.pasOtra ? e.basePas : (b0 || N.baseMin));
+  const integra = e.reg !== "au";
+  const meses = [];
+  for (let i = 348; i >= 1; i--) {
+    const t = R - i; let tipo = null;
+    for (const [x, y, k] of s) if (t >= x && t < y) { tipo = k; break; }
+    let b = null;
+    if (tipo === "p") b = e.pasOtra ? e.basePas : (trab ? bW(t) : N.baseMin);
+    else if (tipo === "w") b = bW(t);
+    else if (tipo === "c") b = bConv;
+    meses.push({ i, b, upd: i <= 24 ? (1 + inf) ** (-i / 12) : (1 + inf) ** (-25 / 12) });
+  }
+  const br = (n, toma, div) => {
+    let g = 0; const v = [];
+    for (const x of meses.slice(348 - n)) {
+      let b = x.b;
+      if (b == null) {
+        if (integra) { g++; const p = e.sexo === "m" ? (g <= 60 ? 1 : g <= 84 ? 0.8 : 0.5) : (g <= 48 ? 1 : 0.5); b = N.baseMin * p; }
+        else b = (R - x.i >= W && R - x.i < W + 6 && W < R) ? N.baseMinAut : 0;
+      }
+      v.push(b * x.upd);
+    }
+    v.sort((a, b) => b - a);
+    return v.slice(0, toma).reduce((a, b) => a + b, 0) / div;
+  };
+  const k = clamp(Y - 2026, 0, 11), toma = 302 + 2 * k;
+  r.brA = br(300, 300, 350); r.brB = br(304 + 4 * k, toma, toma * 14 / 12);
+  r.metB = { n: 304 + 4 * k, quita: 2 + 2 * k };
+  r.br = Y >= 2044 ? r.brB : Math.max(r.brA, r.brB);
+  r.usaB = r.br === r.brB && (Y >= 2044 || r.brB > r.brA + 0.005);
+  // porcentaje por años cotizados
+  const ex = Math.max(0, cm - 180);
+  r.pct = cm < 180 ? 0 : Math.min(100, Y >= 2027 ? 50 + Math.min(ex, 248) * 0.19 + clamp(ex - 248, 0, 16) * 0.18 : 50 + Math.min(ex, 49) * 0.21 + clamp(ex - 49, 0, 209) * 0.19);
+  r.bruta = r.br * r.pct / 100;
+  r.topada = r.bruta > r.max14;
+  const baseP = Math.min(r.bruta, r.max14);
+  r.ajuste = 0;
+  if (r.tipo === "anticipada") { const col = cm < 462 ? 0 : cm < 498 ? 1 : cm < 534 ? 2 : 3; r.adel = ord - m; r.ajuste = -COEF[r.adel][col]; }
+  if (r.tipo === "demorada") { r.demA = Math.floor((m - ord) / 12); r.ajuste = 4 * r.demA; }
+  r.pen = r.sinPen ? 0 : baseP * (1 + r.ajuste / 100);
+  // pensión mínima y complemento
+  r.minima = N.minimas[e.fam][m >= 780 ? 1 : 0];
+  r.comp = r.sinPen || r.pen >= r.minima ? 0 : Math.min(r.minima - r.pen, N.pnc);
+  if (r.tipo === "anticipada" && !r.sinPen && r.pen < N.minimas[e.fam][1]) avisos.push(["bad", `Con la anticipada tu pensión (${eur(r.pen)}) quedaría por debajo de la mínima a los 65 (${eur(N.minimas[e.fam][1])}), y en ese caso la ley no deja adelantarla.`]);
+  if (r.sinPen) avisos.push(["bad", "Sin pensión contributiva: " + r.sinPen]);
+  if (e.dejaModo === "edad" && trab && W0 < R && !e.conv) avisos.push(["", `Desde los ${e.dejaEdad} hasta jubilarte no cotizas: ${anosTxt(R - Math.max(W0, HOY))} sin cotizar${integra ? " (dentro del cálculo se rellenan en parte con la base mínima)" : " que cuentan como cero"}.`]);
+  if (e.dejaModo === "edad" && W0 <= HOY && trab) avisos.push(["", "La edad a la que dejas de trabajar ya ha pasado: no se cuenta nada más desde hoy."]);
+  return r;
+}
+
+/* ================= estado ================= */
+let espacio = { personal: true, nombre: "Personal" }, modo = "local", base = null;
+let lista = [];             // escenarios del espacio en uso
+let cur = null;             // escenario abierto
+const KEY = "jubilacion-escenarios";
+const kAbierto = () => "jubilacion-abierto" + (modo === "hogar" ? "-" + espacio.codigo : "");
+function leerLocal() { try { const a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
+function guardarLocal(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} }
+function persistir(e) {
+  e.actualizado = Date.now();
+  const i = lista.findIndex(x => x.id === e.id); if (i >= 0) lista[i] = e; else lista.push(e);
+  if (modo === "hogar") { const c = { ...e }; delete c.id; base.collection("escenarios").doc(e.id).set(c).catch(err => console.error(err)); }
+  else guardarLocal(lista);
+}
+function borrar(id) {
+  lista = lista.filter(x => x.id !== id);
+  if (modo === "hogar") base.collection("escenarios").doc(id).delete().catch(err => console.error(err)); else guardarLocal(lista);
+  if (cur && cur.id === id) abrir(lista[0] ? lista[0].id : null);
+  pintarLista(); pintarJuntos();
+}
+function nuevo(datos) {
+  const n = lista.length + 1;
+  const e = norm({ ...(datos || {}), id: uid(), nombre: datos ? datos.nombre : (n > 1 ? "Escenario " + n : DEF.nombre), estrella: false });
+  if (!datos) { const otro = lista.find(x => x.persona); if (otro) e.persona = otro.persona; }
+  persistir(e); abrir(e.id); return e;
+}
+function abrir(id) {
+  cur = lista.find(x => x.id === id) || null;
+  if (!cur) { cur = norm({ id: uid() }); persistir(cur); }
+  try { localStorage.setItem(kAbierto(), cur.id); } catch {}
+  pintarForm(); recalcular(); pintarLista(); pintarJuntos();
+}
+let tGuardar = 0, ultimaEdicion = 0;
+function cambiado() { ultimaEdicion = Date.now(); recalcular(); clearTimeout(tGuardar); tGuardar = setTimeout(() => { persistir(cur); pintarLista(); pintarJuntos(); }, 500); }
+
+/* ================= formulario ================= */
+for (let a = 2008; a >= 1955; a--) $("nacA").insertAdjacentHTML("beforeend", `<option value="${a}">${a}</option>`);
+MESES.forEach((n, i) => $("nacM").insertAdjacentHTML("beforeend", `<option value="${i + 1}">${n[0].toUpperCase() + n.slice(1)}</option>`));
+const FMT = { bruto: v => `${eur(v)} <small style="font:400 13px 'Source Sans 3';color:var(--soft)">${eur(v / 12)}/mes</small>`, rend: v => eur(v), pos: v => Math.round(v * 100) + " %",
+  crec: v => (v > 0 ? "+" : "") + pc(v, 2), inf: v => pc(v), dejaEdad: v => v + " años", jub: v => edadTxt(v) };
+function pintarForm() {
+  const e = cur;
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const k = el.dataset.k, v = e[k];
+    if (el.classList.contains("seg")) el.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v)));
+    else if (el.type === "checkbox") el.checked = !!v;
+    else if (document.activeElement !== el) el.value = v;
+  });
+  visibles();
+}
+function visibles() {
+  const e = cur;
+  $("bloqAg").classList.toggle("hide", e.reg !== "ag");
+  $("bloqAu").classList.toggle("hide", e.reg !== "au");
+  $("fBase").classList.toggle("hide", !e.usarBase);
+  $("fCrec").classList.toggle("hide", e.reg === "no");
+  $("fPas").classList.toggle("hide", !e.pasOtra);
+  $("fDeja").classList.toggle("hide", e.dejaModo !== "edad" || e.reg === "no");
+  $("bruto").closest(".f").classList.toggle("hide", e.usarBase);
+  for (const k of ["bruto", "rend", "pos", "crec", "inf", "dejaEdad"]) $("o-" + k).innerHTML = FMT[k](e[k]);
+}
+document.addEventListener("input", ev => {
+  const el = ev.target.closest("[data-k]"); if (!el || !cur) return;
+  const k = el.dataset.k;
+  if (el.type === "checkbox") cur[k] = el.checked;
+  else if (el.dataset.t === "n") { const v = parseFloat(el.value); if (!Number.isFinite(v)) return; cur[k] = v; }
+  else cur[k] = el.value;
+  if (k === "pasOtra" && cur.pasOtra && !cur.basePasTocada) { cur.basePas = Math.round(baseHoy(cur) || N.baseMin); $("basePas").value = cur.basePas; }
+  if (k === "basePas") cur.basePasTocada = true;
+  if (k === "usarBase" && cur.usarBase) { cur.base = Math.round(baseHoy({ ...cur, usarBase: false })); $("base").value = cur.base; }
+  visibles(); cambiado();
+});
+$("jub").addEventListener("input", () => { cur.jubModo = "edad"; cur.jubEdad = +$("jub").value; cambiado(); });
+document.addEventListener("click", ev => {
+  const sb = ev.target.closest(".seg[data-k] button");
+  if (sb && cur) { const k = sb.closest(".seg").dataset.k; cur[k] = sb.dataset.v; pintarForm(); cambiado(); return; }
+  const st = ev.target.closest("[data-stp]");
+  if (st && cur) {
+    const id = st.dataset.stp, el = $(id), d = +st.dataset.d;
+    if (id === "jub") { cur.jubModo = "edad"; cur.jubEdad = clamp((r0 ? r0.m : cur.jubEdad) + d, 720, 864); cambiado(); return; }
+    el.value = clamp(Math.round((+el.value + d * +el.step) * 100) / 100, +el.min, +el.max);
+    el.dispatchEvent(new Event("input", { bubbles: true })); return;
+  }
+  const jc = ev.target.closest("[data-jm]");
+  if (jc && cur) { const v = jc.dataset.jm; if (v === "70") { cur.jubModo = "edad"; cur.jubEdad = 840; } else cur.jubModo = v; cambiado(); return; }
+  const ed = ev.target.closest("[data-ed]");
+  if (ed && cur) { cur.jubModo = "edad"; cur.jubEdad = +ed.dataset.ed; cambiado(); }
+});
+
+/* ================= pintar resultado ================= */
+let r0 = null;
+function recalcular() {
+  const e = cur, r = calc(e); r0 = r;
+  $("escNom").textContent = e.nombre || "Sin nombre";
+  $("escPer").textContent = e.persona ? e.persona : "Pon tu nombre abajo, en «Tus datos»";
+  const y = fechaTxt(r.R);
+  const tipoTxt = { anticipada: "Anticipada", ordinaria: "Ordinaria", demorada: "Demorada" }[r.tipo];
+  $("hero").innerHTML = r.sinPen
+    ? `<div class="cap">Pensión pública</div><div class="big" style="font-size:36px">Sin pensión contributiva</div><div class="line">Te jubilarías a los ${edadTxt(r.m)}, en ${y}.</div>`
+    : `<div class="cap">Pensión pública al jubilarte, en euros de hoy</div>
+       <div class="big num">${eur(r.pen)}<small>al mes · 14 pagas</small></div>
+       <div class="line">= ${eur(r.pen * 14 / 12)} al mes en 12 pagas · unos <b>${eur(r.pen * r.factor)}</b> en euros de ${r.Y}</div>
+       <div class="pills"><span class="pill">${tipoTxt} a los ${edadTxt(r.m)}</span><span class="pill">${y}</span><span class="pill">${anosTxt(r.cm)} cotizados</span></div>`;
+  $("avisos").innerHTML = r.avisos.map(([c, t]) => `<div class="aviso ${c}">${t}</div>`).join("");
+  // desglose
+  const L = (a, b, c = "") => `<div class="ln"><span>${a}${c ? `<small>${c}</small>` : ""}</span><b>${b}</b></div>`;
+  let d = L("Base reguladora", eur(r.br), r.usaB ? `método nuevo: ${r.metB.n} meses quitando los ${r.metB.quita} peores${r.Y >= 2044 ? " (desde 2044 es el único método)" : ` (con 25 años saldría ${eur(r.brA)})`}` : `media de los últimos 25 años (bases ÷ 350)${r.Y < 2044 ? `; el método nuevo daría ${eur(r.brB)}` : ""}`);
+  d += L(`× ${pc(r.pct, 2)} por años cotizados`, eur(r.bruta), `${anosTxt(r.cm)} cotizados al jubilarte; el 100 % se alcanza con ${r.Y >= 2027 ? "37 años" : "36 años y 6 meses"}`);
+  if (r.topada) d += L("Tope: pensión máxima", eur(r.max14), `en ${r.Y}, en euros de hoy`);
+  if (r.tipo === "anticipada") d += L(`− ${pc(-r.ajuste, 2)} por adelantarla ${r.adel} ${r.adel === 1 ? "mes" : "meses"}`, "− " + eur(Math.min(r.bruta, r.max14) * -r.ajuste / 100), `edad ordinaria: ${edadTxt(r.ord)}`);
+  if (r.tipo === "demorada") d += L(r.demA ? `+ ${r.ajuste} % por retrasarla ${r.demA} ${r.demA === 1 ? "año" : "años"}` : "Retraso de menos de un año", r.demA ? "+ " + eur(Math.min(r.bruta, r.max14) * r.ajuste / 100) : eur(0), `edad ordinaria: ${edadTxt(r.ord)}; se suma un 4 % por cada año completo`);
+  d += `<div class="ln tot"><span>Pensión (14 pagas)</span><b>${r.sinPen ? "—" : eur(r.pen)}</b></div>`;
+  if (r.comp > 0) d += `<p class="note">Está por debajo de la pensión mínima (${eur(r.minima)}). Si tus otros ingresos no pasan de ${eur(N.limIng[e.fam])} al año, cobrarías un complemento de ${eur(r.comp)}: <b>${eur(r.pen + r.comp)}</b> en total.</p>`;
+  $("desglose").innerHTML = d;
+  // jubilación
+  $("jub").value = r.m; $("o-jub").textContent = edadTxt(r.m);
+  document.querySelectorAll("[data-jm]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.jm === "70" ? e.jubModo === "edad" && r.m === 840 : e.jubModo === b.dataset.jm)));
+  $("jubInfo").innerHTML = `Tu edad ordinaria es <b>${edadTxt(r.ord)}</b> (${fechaTxt(r.B + r.ord)})${r.ord === 780 ? ", porque a los 65 llevarías más de 38 años y medio cotizados" : ""}. ` +
+    (r.minAnt != null ? `Puedes adelantarla desde los <b>${edadTxt(r.minAnt)}</b>, con recorte.` : `No puedes adelantarla: no llegarías a 35 años cotizados.`);
+  // tabla por edades
+  const ms = new Set(); if (r.minAnt != null) ms.add(r.minAnt); ms.add(r.ord);
+  const desde = Math.max(r.minAnt ?? r.ord, r.ahora); ms.add(Math.max(r.ord, r.ahora)); ms.delete(r.ord < r.ahora ? r.ord : -1);
+  for (let a = Math.ceil(desde / 12); a <= Math.max(70, Math.ceil(desde / 12)); a++) if (a * 12 > desde) ms.add(a * 12);
+  const filas = [...ms].sort((a, b) => a - b).map(mm => ({ mm, x: calc(e, { jubM: mm }) }));
+  const top = Math.max(...filas.map(f => f.x.pen), 1);
+  $("edades").innerHTML = filas.map(({ mm, x }) => `<button class="ed${mm === r.m ? " sel" : ""}${x.tipo === "anticipada" ? " anti" : ""}" data-ed="${mm}"><span>${edadTxt(mm).replace(" años", "")}<small>${x.Y}${mm === r.ord ? " · ordinaria" : ""}</small></span><span class="bar"><i style="width:${x.pen / top * 100}%"></i></span><span class="num">${x.sinPen ? "—" : eur(x.pen)}</span></button>`).join("");
+  // cuota
+  const b = r.b0;
+  if (e.reg === "ag") $("cuotaInfo").innerHTML = `Base de cotización: <b>${eur(b)}</b> al mes${!e.usarBase && e.bruto / 12 > N.baseMax ? " (la máxima)" : !e.usarBase && e.bruto / 12 < N.baseMin ? " (la mínima)" : ""}. Pagas unos <b>${eur(b * N.tTrab)}</b> al mes y tu empresa unos ${eur(b * N.tEmp)}.${masCien(e, r)}`;
+  else if (e.reg === "au") { const t = tramoAu(e.rend); $("cuotaInfo").innerHTML = `Tramo ${TR_NOM[t]}: bases de ${eur(TR[t][1], 2)} a ${eur(TR[t][2], 2)}. Con <b>${eur(b, 2)}</b> pagas <b>${eur(b * N.tAut, 2)}</b> al mes.${masCien(e, r)}`; }
+  else $("cuotaInfo").innerHTML = "Ahora no cotizas: desde hoy no se suma nada salvo que firmes el convenio especial.";
+  // convenio
+  const dejaAntes = (e.dejaModo === "edad" && e.reg !== "no" && r.B + e.dejaEdad * 12 < r.R) || e.reg === "no";
+  $("fConv").classList.toggle("hide", !dejaAntes);
+  $("convInfo").classList.toggle("hide", !dejaAntes);
+  if (dejaAntes) {
+    const ini = e.reg === "no" ? HOY : Math.max(HOY, r.B + e.dejaEdad * 12), bc = e.reg === "no" ? (e.pasOtra ? e.basePas : N.baseMin) : clamp(r.b0 * (1 + e.crec / 100) ** ((ini - 1 - HOY) / 12), N.baseMin, N.baseMax * 1.3);
+    const sinConv = calc({ ...e, conv: false }), conC = calc({ ...e, conv: true }), meses = Math.max(0, r.R - ini);
+    $("convInfo").innerHTML = `Convenio especial: unos <b>${eur(bc * N.tConv)}</b> al mes durante ${anosTxt(meses)} (${eur(bc * N.tConv * meses)} en total, euros de hoy). ` +
+      `Pensión ${sinConv.sinPen ? "sin convenio: ninguna" : "sin convenio: " + eur(sinConv.pen)} · con convenio: ${conC.sinPen ? "ninguna" : eur(conC.pen)}.` +
+      (!conC.sinPen && conC.pen > sinConv.pen ? ` Cada año de pensión cobras ${eur((conC.pen - sinConv.pen) * 14)} más.` : "");
+  }
+  pintarCabecera();
+}
+function masCien(e, r) {
+  if (r.sinPen || e.reg === "no") return "";
+  const x = calc(e, { dBase: 100 }), d = x.pen - r.pen;
+  return d > 0.5 ? ` Cotizar por 100 € más de base te costaría ${eur(100 * (e.reg === "au" ? N.tAut : N.tTrab))} más al mes y subiría tu pensión unos <b>${eur(d)}</b>.` : " Con tu base, cotizar más ya no subiría la pensión (tope).";
+}
+
+/* ================= escenarios ================= */
+const personaDe = e => (e.persona || "").trim() || "Sin nombre";
+function grupos() {
+  const g = new Map();
+  for (const e of [...lista].sort((a, b) => (b.actualizado || 0) - (a.actualizado || 0))) { const p = personaDe(e); if (!g.has(p)) g.set(p, []); g.get(p).push(e); }
+  return g;
+}
+function pintarLista() {
+  if (!lista.length) { $("lista").innerHTML = `<div class="empty">Aún no hay escenarios. Toca + para crear uno.</div>`; return; }
+  let h = "";
+  for (const [p, es] of grupos()) {
+    h += `<div class="grp"><h3>${esc(p)}</h3>`;
+    for (const e of es) {
+      const x = calc(norm(e));
+      h += `<button class="ec${cur && e.id === cur.id ? " on" : ""}" data-esc="${esc(e.id)}"><span><b>${e.estrella ? '<span class="star">★</span> ' : ""}${esc(e.nombre || "Sin nombre")}</b><small>${x.tipo} a los ${edadTxt(x.m)} · ${x.Y} · ${anosTxt(x.cm)} cotizados</small><small>${e.reg === "ag" ? "Asalariado" : e.reg === "au" ? "Autónomo" : "Sin cotizar"} · base ${eur(baseHoy(norm(e)))}${e.dejaModo === "edad" && e.reg !== "no" ? ` · lo deja a los ${e.dejaEdad}` : ""}${e.conv ? " · convenio" : ""}</small></span><span class="r"><b class="num">${x.sinPen ? "—" : eur(x.pen)}</b><small>al mes · 14 pagas</small></span></button>`;
+    }
+    h += `</div>`;
+  }
+  $("lista").innerHTML = h;
+}
+let selEsc = null;
+$("lista").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-esc]"); if (!b) return;
+  const e = lista.find(x => x.id === b.dataset.esc); if (!e) return;
+  selEsc = e.id; const x = calc(norm(e));
+  $("deTit").textContent = e.nombre || "Escenario";
+  $("deBody").innerHTML = `<p class="sub" style="margin:0">${esc(personaDe(e))} · nacido/a en ${MESES[e.nacM - 1]} de ${e.nacA}</p>
+    <div class="card" style="margin-top:8px"><div class="ln"><span>Pensión (14 pagas, euros de hoy)</span><b>${x.sinPen ? "—" : eur(x.pen)}</b></div><div class="ln"><span>Jubilación</span><b>${edadTxt(x.m)}</b></div><div class="ln"><span>Fecha</span><b>${fechaTxt(x.R)}</b></div><div class="ln"><span>Años cotizados</span><b>${anosTxt(x.cm)}</b></div></div>`;
+  $("deStar").textContent = e.estrella ? "Quitar de «Juntos»" : "Usar en «Juntos»";
+  $("dEsc").showModal();
+});
+$("deClose").onclick = () => $("dEsc").close();
+$("deAbrir").onclick = () => { $("dEsc").close(); abrir(selEsc); irA("calc"); };
+$("deDup").onclick = () => { const e = lista.find(x => x.id === selEsc); $("dEsc").close(); if (e) { nuevo({ ...e, nombre: (e.nombre || "Escenario") + " (copia)" }); irA("calc"); } };
+$("deDel").onclick = () => { const e = lista.find(x => x.id === selEsc); if (e && confirm(`¿Borrar «${e.nombre}»?`)) { $("dEsc").close(); borrar(e.id); } };
+$("deStar").onclick = () => {
+  const e = lista.find(x => x.id === selEsc); if (!e) return;
+  const p = personaDe(e), on = !e.estrella;
+  for (const x of lista) if (personaDe(x) === p && x.estrella && x.id !== e.id && on) { x.estrella = false; persistir(x); }
+  e.estrella = on; persistir(e); if (cur && cur.id === e.id) cur.estrella = on;
+  $("dEsc").close(); pintarLista(); pintarJuntos();
+};
+$("dupBtn").onclick = () => { nuevo({ ...cur, nombre: (cur.nombre || "Escenario") + " (copia)" }); window.scrollTo(0, 0); };
+$("irEsc").onclick = () => irA("esc");
+
+/* ================= juntos ================= */
+function pintarJuntos() {
+  const g = grupos();
+  $("junSub").innerHTML = modo === "hogar"
+    ? `Suma de la pensión de cada persona del hogar <b>${esc(espacio.nombre)}</b>. Se usa el escenario con estrella de cada una (o el último que haya cambiado).`
+    : `Suma la pensión de varias personas, por ejemplo tú y tu pareja. Lo mejor es crear un hogar en «Más» y que cada uno guarde allí su escenario. Se usa el escenario con estrella de cada persona (o el último que haya cambiado).`;
+  if (g.size < 2) { $("junto").innerHTML = `<div class="empty">Hace falta al menos un escenario de dos personas distintas (pon el nombre en «Persona»).</div>`; return; }
+  const ps = [...g].map(([p, es]) => { const e = norm(es.find(x => x.estrella) || es[0]); return { p, e, x: calc(e) }; }).sort((a, b) => a.x.R - b.x.R);
+  const tot = ps.reduce((s, q) => s + q.x.pen, 0);
+  let h = `<div class="hero"><div class="cap">Cuando cobréis todos, en euros de hoy</div><div class="big num">${eur(tot)}<small>al mes · 14 pagas</small></div><div class="line">= ${eur(tot * 14 / 12)} al mes en 12 pagas · ${eur(tot * 14)} al año</div></div>`;
+  h += `<div class="card"><h2>Quién y cuándo</h2>` + ps.map(q => `<div class="ln"><span>${esc(q.p)}<small>${esc(q.e.nombre)} · ${q.x.tipo} a los ${edadTxt(q.x.m)}, ${fechaTxt(q.x.R)}</small></span><b>${q.x.sinPen ? "—" : eur(q.x.pen)}</b></div>`).join("") + `</div>`;
+  let acc = 0, quien = [];
+  h += `<div class="card"><h2>Ingresos del hogar por pensiones</h2>` + ps.map(q => { acc += q.x.pen; quien.push(q.p); return `<div class="ln"><span>Desde ${fechaTxt(q.x.R)}<small>${quien.length === ps.length ? "todos cobrando" : esc(quien.join(" y ")) + " cobrando"}</small></span><b>${eur(acc)}</b></div>`; }).join("") + `<p class="note">Al mes, 14 pagas, euros de hoy. No incluye pensiones mínimas ni ahorro privado.</p></div>`;
+  $("junto").innerHTML = h;
+}
+
+/* ================= pestañas ================= */
+const TIT = { calc: "Calcular", esc: "Escenarios", jun: "Juntos", mas: "Más" };
+function irA(v) {
+  if (!TIT[v]) v = "calc";
+  for (const k in TIT) $("v-" + k).classList.toggle("hide", k !== v);
+  document.querySelectorAll(".tab").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $("titulo").textContent = TIT[v];
+  $("fab").classList.toggle("hide", v === "mas" || v === "jun");
+  window.scrollTo(0, 0);
+  try { localStorage.setItem("jubilacion-pestana", v); } catch {}
+}
+document.querySelector(".tabs").addEventListener("click", ev => { const b = ev.target.closest(".tab"); if (b) irA(b.dataset.v); });
+$("fab").onclick = () => { nuevo(); irA("calc"); };
+
+/* ================= copia de seguridad ================= */
+$("exp").onclick = () => {
+  const d = { app: "mi-jubilacion", version: 1, fecha: new Date().toISOString(), escenarios: lista };
+  const blob = new Blob([JSON.stringify(d, null, 1)], { type: "application/json" }), name = `jubilacion-${new Date().toISOString().slice(0, 10)}.json`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $("bMsg").textContent = "Copia descargada: " + name;
+};
+$("imp").onclick = () => $("impFile").click();
+$("impFile").onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== "mi-jubilacion" || !Array.isArray(d.escenarios)) throw 0;
+    let n = 0;
+    for (const x of d.escenarios) { if (!x || typeof x.id !== "string") continue; const e = norm(x); e.id = x.id; e.nombre = String(x.nombre || "Escenario"); e.persona = String(x.persona || ""); persistir(e); n++; }
+    pintarLista(); pintarJuntos(); if (!cur && lista[0]) abrir(lista[0].id);
+    $("bMsg").textContent = `Importados ${n} escenarios (los repetidos se actualizan, no se duplican).`;
+  } catch { $("bMsg").textContent = "Ese archivo no es una copia de Mi Jubilación."; }
+};
+
+/* ================= espacios ================= */
+const HOGAR = { app: "jubilacion", titulo: "Mi Jubilación", color: "#0f766e", colorTexto: "#fff",
+  hayLocales: () => leerLocal().length,
+  subir: async (b, aviso) => { await KodHogar.subirTodo(b, "escenarios", leerLocal(), aviso, "escenarios"); } };
+function pintarCabecera() { $("espBtn").textContent = (modo === "hogar" ? espacio.nombre : "Personal") + " ▾"; }
+$("hogar").onclick = $("espBtn").onclick = () => window.KodHogar ? KodHogar.abrirPanel(HOGAR) : alert("No se ha podido cargar la función de compartir. Revisa la conexión.");
+
+(async () => {
+  try { irA(localStorage.getItem("jubilacion-pestana") || "calc"); } catch { irA("calc"); }
+  if (window.KodHogar) espacio = KodHogar.activo("jubilacion");
+  if (!espacio.personal) {
+    try { base = await KodHogar.base("jubilacion", espacio.codigo); } catch { base = null; }
+    if (base) {
+      modo = "hogar"; pintarCabecera();
+      $("hMsg").innerHTML = `Estás en el hogar <b>${esc(espacio.nombre)}</b> (${esc(KodHogar.formato(espacio.codigo))}). Todos los que estén en él ven y cambian los mismos escenarios. Funciona sin conexión: los cambios se envían al volver. Tus escenarios personales siguen en este teléfono.`;
+      $("bMsg").textContent = "Se exportan los escenarios del hogar en uso. Al importar estando en un hogar, se añaden a ese hogar.";
+      let primera = true;
+      base.collection("escenarios").onSnapshot(s => {
+        lista = s.docs.map(d => norm({ ...d.data(), id: d.id })).map((e, i) => Object.assign(e, { id: s.docs[i].id }));
+        if (primera) { primera = false; let id = null; try { id = localStorage.getItem(kAbierto()); } catch {} abrir(lista.some(x => x.id === id) ? id : (lista[0] ? lista[0].id : null)); }
+        else if (cur) {
+          const r = lista.find(x => x.id === cur.id);
+          if (!r) abrir(lista[0] ? lista[0].id : null);
+          else if (Date.now() - ultimaEdicion > 3000 && (r.actualizado || 0) > (cur.actualizado || 0)) { cur = r; pintarForm(); recalcular(); }
+          else { const i = lista.findIndex(x => x.id === cur.id); lista[i] = cur; }
+        }
+        pintarLista(); pintarJuntos();
+      }, err => { console.error(err); $("avisos").insertAdjacentHTML("afterbegin", `<div class="aviso bad">${err && err.code === "permission-denied" ? "No hay permiso para abrir este hogar." : "Se ha perdido la conexión con el hogar."}</div>`); });
+    } else { espacio = { personal: true, nombre: "Personal" }; }
+  }
+  if (modo === "local") {
+    lista = leerLocal().map(x => Object.assign(norm(x), { id: x.id }));
+    let id = null; try { id = localStorage.getItem(kAbierto()); } catch {}
+    abrir(lista.some(x => x.id === id) ? id : (lista[0] ? lista[0].id : null));
+    pintarLista(); pintarJuntos();
+  }
+  pintarCabecera();
+  if (window.KodHogar) KodHogar.revisarInvitacion(HOGAR);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+window.__jub = { calc, norm, baseHoy };
+}
+</script>
 </body>
 </html>
