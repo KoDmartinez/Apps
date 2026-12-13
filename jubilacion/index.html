@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jubilación">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Mi Jubilación</title>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0fdfa,#071614);--ink:light-dark(#134e4a,#ccfbf1);--soft:light-dark(#4b6b67,#94b8b3);--teal:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));text-align:center}
+main{max-width:420px}
+svg{width:min(260px,70vw);height:auto;border-radius:32px;box-shadow:0 12px 32px rgb(15 118 110/.25)}
+h1{font:700 clamp(32px,8vw,44px)/1.1 "Zilla Slab",Georgia,serif;margin:28px 0 8px;color:var(--teal)}
+@media (prefers-color-scheme:dark){h1{color:#5eead4}}
+.tag{display:inline-block;background:#fbbf24;color:#422006;font-weight:600;border-radius:99px;padding:4px 14px;font-size:15px}
+p{color:var(--soft);margin:14px 0 0}
+a{color:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 512 512" role="img" aria-label="Tumbona en la playa al sol">
+    <rect width="512" height="512" fill="#0f766e"/>
+    <circle cx="340" cy="170" r="66" fill="#fbbf24"/>
+    <path d="M0 330 Q128 300 256 330 T512 330 V512 H0Z" fill="#5eead4" opacity=".55"/>
+    <path d="M0 380 Q128 350 256 380 T512 380 V512 H0Z" fill="#fde68a"/>
+    <path d="M150 380 L215 250 M215 250 L330 330" stroke="#134e4a" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <path d="M205 262 L320 340 L300 352 L190 278Z" fill="#fb7185"/>
+    <path d="M300 352 L330 395" stroke="#134e4a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M118 400 L118 200" stroke="#134e4a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M118 200 Q60 205 40 240 Q90 215 118 200 Q176 205 196 240 Q146 215 118 200Z" fill="#f97316"/>
+  </svg>
+  <h1>Mi Jubilación</h1>
+  <span class="tag">En construcción</span>
+  <p>Un simulador para calcular cuánto ahorrar y cuánto tendrás cuando te jubiles.</p>
+  <p><a href="../">← Volver a KoDApps</a></p>
+</main>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
